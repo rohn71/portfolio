@@ -28,9 +28,9 @@
 
 .hero-name {
 	font-family: var(--font-head);
-	font-size: clamp(4rem, 12vw, 9rem);
-	line-height: 0.86;
-	letter-spacing: 0.03em;
+	font-size: clamp(2.6rem, 11vw, 10rem);
+	line-height: 0.95;
+	letter-spacing: -0.04em;
 	margin: 0.8rem 0;
 }
 
@@ -102,16 +102,6 @@
 	100% {
 		transform: translateY(1px);
 	}
-}
-
-.hero-name-char,
-.hero-name-space {
-	display: inline-block;
-	transition: transform 140ms ease, color 140ms ease, opacity 140ms ease;
-}
-
-.hero-name-space {
-	width: 0.32em;
 }
 
 .hero-role {

@@ -28,9 +28,6 @@ export const ROLES = [
 ];
 
 export const NAME_TEXT        = 'ROHHUN LAIJU';
-export const NAME_FONT        = '700 112px "Bebas Neue"';
-export const NAME_LINE_HEIGHT = 96;
-export const SCRAMBLE_CHARS   = '01110010 11011011 11001001 11010001 11011111 11100011';
 
 // ─── About ────────────────────────────────────────────────────────────────────
 

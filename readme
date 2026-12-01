@@ -5,9 +5,8 @@ src/
   hooks/
     useInView.js        ← IntersectionObserver (fires once, returns [ref, inView])
     useRoleCycle.js     ← role cycling with fade (returns { roleIdx, visible })
-    useWaveAnimation.js ← RAF wave phase driver (returns wavePhase)
   components/
-    HeroSection.js      ← render only, imports constants + useRoleCycle + useWaveAnimation
+    HeroSection.js      ← render only, imports constants + useRoleCycle + reactbits/VariableProximity
     AboutSection.js     ← render only, imports PROFILE_IMAGE_PATH
     SkillsSection.js    ← render only, imports SKILL_TILES + useInView
     ResumeSection.js    ← render only, imports resume constants
