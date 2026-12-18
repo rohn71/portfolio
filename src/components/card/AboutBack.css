@@ -1,0 +1,188 @@
+.about-back {
+	/* photo size follows the card height (set on the pose as --card-h) */
+	--photo: calc(var(--card-h, 560px) * 0.78);
+	position: relative;
+	height: 100%;
+}
+
+/* ── blob-framed photo: half over the card's left edge ── */
+.about-photo {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: var(--photo);
+	height: var(--photo);
+	transform: translate(-52%, -50%);
+	pointer-events: none;
+}
+
+.about-photo-frame {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: grid;
+	place-items: center;
+	background: var(--bg-card);
+	border: 2px solid var(--border);
+	border-radius: 42% 58% 54% 46% / 44% 42% 58% 56%;
+	overflow: hidden;
+}
+
+.about-photo-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.about-photo-placeholder {
+	color: var(--text-muted);
+	font-size: 0.8rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	text-align: center;
+	padding: 1.5rem;
+}
+
+.about-photo-border {
+	position: absolute;
+	inset: 14px;
+	border: 1px dashed var(--accent);
+	opacity: 0.35;
+	border-radius: inherit;
+}
+
+/* ── copy: starts right of the photo, stops before the screen edge ── */
+.about-copy {
+	height: 100%;
+	box-sizing: border-box;
+	padding: 2.2rem calc(var(--bleed, 0px) + 2.6rem) 2.2rem calc(var(--photo) * 0.5 + 2.4rem);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.about-title {
+	font-family: var(--font-head);
+	font-size: clamp(2.2rem, 4vw, 3.4rem);
+	line-height: 0.95;
+	letter-spacing: 0.01em;
+	color: var(--text);
+}
+
+.about-title-dot {
+	color: var(--accent);
+}
+
+.about-text {
+	margin-top: 1rem;
+	display: grid;
+	gap: 0.7rem;
+	color: var(--text-muted);
+	font-size: clamp(0.82rem, 1vw, 0.95rem);
+	line-height: 1.65;
+	max-width: 62ch;
+}
+
+.about-place {
+	color: var(--accent);
+}
+
+.about-stats {
+	margin-top: 1.4rem;
+	display: flex;
+	gap: 0.9rem;
+	flex-wrap: wrap;
+}
+
+.about-stat {
+	display: grid;
+	gap: 0.1rem;
+	min-width: 7.5rem;
+	padding: 0.7rem 1rem;
+	border-radius: 10px;
+	background: rgb(10 22 40 / 0.55);
+	border: 1px solid rgb(232 244 255 / 0.18);
+}
+
+.about-stat-num {
+	font-family: var(--font-head);
+	font-size: 2rem;
+	line-height: 1;
+	color: var(--accent);
+}
+
+.about-stat-num small {
+	font-size: 0.95rem;
+	margin-left: 0.15rem;
+	color: var(--text-muted);
+}
+
+.about-stat-label {
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+/* short screens: let the copy scroll inside the card */
+@media (max-height: 700px) {
+	.about-copy {
+		justify-content: flex-start;
+		overflow-y: auto;
+	}
+}
+
+/* phones: photo sits on top of the card, copy below it */
+@media (max-width: 900px) {
+	.about-back {
+		--photo: min(46vw, 220px);
+	}
+
+	.about-photo {
+		left: 50%;
+		top: 0;
+		transform: translate(-50%, -38%);
+	}
+
+	.about-copy {
+		justify-content: flex-start;
+		overflow-y: auto;
+		padding: calc(var(--photo) * 0.66 + 0.8rem) 1.2rem 1.4rem;
+	}
+}
+
+/* ── reveal: hidden while the card flips and moves, then the photo pops out
+   and the copy rises in, one piece after another ── */
+.about-photo {
+	opacity: 0;
+	scale: 0.6;
+	transition: opacity 0.35s ease, scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.about-copy > * {
+	opacity: 0;
+	translate: 0 18px;
+	transition: opacity 0.4s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-back.is-revealed .about-photo {
+	opacity: 1;
+	scale: 1;
+}
+
+.about-back.is-revealed .about-copy > * {
+	opacity: 1;
+	translate: 0 0;
+}
+
+.about-back.is-revealed .about-copy > :nth-child(1) { transition-delay: 0.15s; }
+.about-back.is-revealed .about-copy > :nth-child(2) { transition-delay: 0.25s; }
+.about-back.is-revealed .about-copy > :nth-child(3) { transition-delay: 0.35s; }
+
+@media (prefers-reduced-motion: reduce) {
+	.about-photo,
+	.about-copy > * {
+		transition: none;
+	}
+}

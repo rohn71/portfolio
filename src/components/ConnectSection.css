@@ -88,6 +88,16 @@
 	align-items: center;
 }
 
+.connect-footer a {
+	color: inherit;
+	border-bottom: 1px dotted currentcolor;
+	text-decoration: none;
+}
+
+.connect-footer a:hover {
+	color: var(--accent);
+}
+
 .connect-footer-dot {
 	color: var(--accent);
 }

@@ -1,66 +1,62 @@
-import React, { useState, useEffect } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import './Navbar.css';
 
 const links = [
-  { label: 'about',   href: '#about' },
-  { label: 'skills',  href: '#skills' },
-  { label: 'resume',  href: '#resume' },
-  { label: 'connect', href: '#connect' },
+  { id: 'about',   label: 'About' },
+  { id: 'skills',  label: 'Skills' },
+  { id: 'resume',  label: 'Resume' },
+  { id: 'connect', label: 'Connect' },
 ];
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+/**
+ * Pill navigation. The active item swells into a big bubble and the whole
+ * pill slides so that item sits in the middle of the screen.
+ */
+export default function Navbar({ active, onNavigate }) {
+  const trackRef = useRef(null);
+  const [shift, setShift] = useState(0);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const measure = () => {
+      const item = track.querySelector('.pill-link.is-active');
+      if (!item) { setShift(0); return; }
+      // positions inside the track, so the current shift doesn't matter
+      const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+      setShift(track.offsetWidth / 2 - itemCenter);
+    };
+    // re-measure once the bubble has finished growing
+    measure();
+    const t = setTimeout(measure, 380);
+    window.addEventListener('resize', measure);
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure); };
+  }, [active]);
 
-  useEffect(() => {
-    const sectionIds = links.map(l => l.href.slice(1));
-    const observers = sectionIds.map(id => {
-      const el = document.getElementById(id);
-      if (!el) return null;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
-        { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-      );
-      obs.observe(el);
-      return obs;
-    });
-    return () => observers.forEach(obs => obs?.disconnect());
-  }, []);
+  const go = (e, id) => {
+    e.preventDefault();
+    onNavigate(id);
+  };
 
   return (
-    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
-      <a href="#hero" className="nav-logo">
-        <img src="/images/logo.png" alt="Rohhun Laiju" className="nav-logo-img" />
+    <nav className="pill-nav" aria-label="Sections">
+      <a href="#hero" className="pill-home" onClick={(e) => go(e, 'hero')} aria-label="Back to top">
+        <img src="/images/logo.png" alt="" className="pill-home-img" />
       </a>
 
-      <button
-        className="nav-burger"
-        onClick={() => setMenuOpen(o => !o)}
-        aria-label="Toggle menu"
-      >
-        <span /><span /><span />
-      </button>
-
-      <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
-        {links.map(l => (
-          <li key={l.label}>
-            <a
-              href={l.href}
-              className={activeSection === l.href.slice(1) ? 'active' : ''}
-              onClick={() => setMenuOpen(false)}
-            >
-              {l.label}
-            </a>
-          </li>
+      <div className="pill-track" ref={trackRef} style={{ transform: `translateX(${shift}px)` }}>
+        {links.map((l) => (
+          <a
+            key={l.id}
+            href={`#${l.id}`}
+            className={`pill-link${active === l.id ? ' is-active' : ''}`}
+            aria-current={active === l.id ? 'true' : undefined}
+            onClick={(e) => go(e, l.id)}
+          >
+            {l.label}
+          </a>
         ))}
-      </ul>
+      </div>
     </nav>
   );
 }

@@ -1,0 +1,127 @@
+.card-stage {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	pointer-events: none;
+	perspective: 1400px;
+	perspective-origin: 50% 35%;
+	overflow: hidden;
+}
+
+/* ── pose: where the card sits for the current section ── */
+.card-pose {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 50% 0;
+	transform-style: preserve-3d;
+	pointer-events: auto;
+	/* follows the scroll every frame (GSAP scrub does the smoothing) */
+	transition: opacity 0.5s ease;
+	will-change: transform;
+}
+
+/* leaving for / coming back from a section that isn't on the card */
+.card-pose.is-settling {
+	transition:
+		transform 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+		width 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+		height 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+		opacity 0.6s ease;
+}
+
+.card-pose.is-away {
+	pointer-events: none;
+}
+
+/* ── tilt toward the cursor ── */
+.card-tilt {
+	--rx: 0;
+	--ry: 0;
+	--mx: 50%;
+	--my: 30%;
+	position: absolute;
+	inset: 0;
+	transform: rotateX(calc(var(--rx) * -9deg)) rotateY(calc(var(--ry) * 11deg));
+	transform-style: preserve-3d;
+	transition: transform 0.18s ease-out;
+}
+
+.card-flipper {
+	position: absolute;
+	inset: 0;
+	transform-style: preserve-3d;
+}
+
+/* ── faces ── */
+.card-face {
+	position: absolute;
+	inset: 0;
+	transform-style: preserve-3d;
+	visibility: hidden;
+}
+
+.card-face.is-shown {
+	visibility: visible;
+}
+
+/* the front keeps its natural size, so the hero pose can be measured from it */
+.card-face--front {
+	inset: auto;
+	left: 0;
+	top: 0;
+}
+
+/* the back: a printed card back in the frame's navy */
+.card-face--back {
+	border-radius: 18px;
+	background:
+		radial-gradient(120% 90% at 15% 0%, rgb(74 158 255 / 0.16), transparent 60%),
+		linear-gradient(160deg, #1b4078, #112a52);
+	border: 1px solid rgb(232 244 255 / 0.16);
+	box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+}
+
+/* inner printed border, like a trading card */
+.card-face--back::before {
+	content: '';
+	position: absolute;
+	inset: 12px;
+	border-radius: 12px;
+	border: 1px dashed rgb(232 244 255 / 0.18);
+	pointer-events: none;
+}
+
+/* ── hero: line + buttons under the card ── */
+.hero-extras {
+	position: absolute;
+	opacity: 0;
+	transform: translateY(16px);
+	transition: opacity 0.4s ease, transform 0.4s ease;
+	pointer-events: none;
+}
+
+.hero-extras.is-shown {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+	transition-delay: 0.25s;
+}
+
+.hero-extras .hero-ctas {
+	margin-top: 1rem;
+}
+
+/* ── page spacers: empty sections that give each card pose its scroll room ── */
+section.card-spacer {
+	min-height: 100vh;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+/* About: the flip and zoom/slide happen while scrolling out of the hero,
+   this section is the pause to read before Skills takes over */
+section.card-spacer--about {
+	min-height: 100vh;
+}

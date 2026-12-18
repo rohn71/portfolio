@@ -1,0 +1,36 @@
+.obese-name {
+	--gh: clamp(3.4rem, 13vw, 9rem);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	row-gap: calc(var(--gh) * 0.1);
+	line-height: 0;
+}
+
+.obese-word {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: calc(var(--gh) * 0.05);
+	white-space: nowrap;
+}
+
+.obese-glyph {
+	height: var(--gh);
+	width: auto;
+	aspect-ratio: 2 / 3;
+	display: block;
+	overflow: visible;
+}
+
+.obese-face {
+	fill: currentColor;
+}
+
+.obese-dot {
+	display: block;
+	width: calc(var(--gh) * 0.17);
+	height: calc(var(--gh) * 0.17);
+	margin-left: calc(var(--gh) * 0.03);
+	border-radius: 30%;
+	background: var(--accent);
+}

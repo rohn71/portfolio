@@ -23,8 +23,7 @@ import {
 
 export const ROLES = [
   'Software Engineer',
-  'Fullstack Developer',
-  'React Developer',
+  'Fullstack Engineer',
 ];
 
 export const NAME_TEXT        = 'ROHHUN LAIJU';

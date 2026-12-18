@@ -60,6 +60,14 @@ export default function ConnectSection() {
         <span>{new Date().getFullYear()}</span>
         <span className="connect-footer-dot">·</span>
         <span>React + Node.js</span>
+        <span className="connect-footer-dot">·</span>
+        <span>
+          name set in{' '}
+          <a href="https://weird-type.kiyo-n-zane.com/type/obese/" target="_blank" rel="noopener noreferrer">
+            Obese Type
+          </a>{' '}
+          by Zane Chen (MIT)
+        </span>
       </footer>
     </section>
   );
