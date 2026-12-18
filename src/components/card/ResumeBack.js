@@ -4,8 +4,8 @@ import {
   EXPERIENCE_TIMELINE,
   PROJECT_TIMELINE,
   TYPE_META,
-} from '../constants';
-import './ResumeSection.css';
+} from '../../constants';
+import './ResumeBack.css';
 
 function TimelineCard({ item, meta, org, hideTypeTag = false }) {
   const showTitleDateRow = hideTypeTag && item.period;
@@ -80,7 +80,8 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
   );
 }
 
-export default function ResumeSection() {
+/** Back of the card in the Resume pose: the full resume, laid flat on a tall card. */
+export default function ResumeBack({ revealed = false }) {
   const educationItem = {
     type: EDUCATION.type,
     title: EDUCATION.title,
@@ -89,9 +90,7 @@ export default function ResumeSection() {
   };
 
   return (
-    <section id="resume" className="resume-section" data-section="SECTION 03 / RESUME">
-      <p className="section-label">Resume</p>
-
+    <div className={`resume-back${revealed ? ' is-revealed' : ''}`}>
       <div className="resume-header">
         <h2 className="resume-heading">
           The Journey<span className="accent-dot">.</span>
@@ -145,6 +144,6 @@ export default function ResumeSection() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

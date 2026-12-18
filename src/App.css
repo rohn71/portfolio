@@ -97,3 +97,6 @@ section:nth-of-type(even) {
     padding: 4.5rem 1.2rem;
   }
 }
+
+/* the yellow full stop after headings */
+.accent-dot { color: var(--accent); }

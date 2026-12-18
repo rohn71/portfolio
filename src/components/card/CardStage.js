@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import HeroFront from './HeroFront';
 import AboutBack from './AboutBack';
 import SkillsBack from './SkillsBack';
+import ResumeBack from './ResumeBack';
 import { gsap, ScrollTrigger } from '../../lib/smoothScroll';
 import './CardStage.css';
 
@@ -20,7 +21,10 @@ import './CardStage.css';
  *   3. REVEAL   once it has settled, that section's content comes in
  * Scrolling back up plays the same stages in reverse.
  *
- *   hero ──flip sideways──▶ about ──flip top-over──▶ skills
+ *   hero ──flip sideways──▶ about ──flip top-over──▶ skills ──flip top-over──▶ resume
+ *
+ * Resume is taller than the screen: once it has settled, further scrolling
+ * slides the whole card up until its bottom edge is in view.
  */
 
 // scroll positions, in viewport heights from the top of the page
@@ -33,7 +37,14 @@ export const TIMELINE = {
   flip2Start: 1.25,
   flip2End: 1.5,
   morph2End: 1.95, // Skills settled (nav "Skills" scrolls here)
+  // skills → resume
+  flip3Start: 2.45,
+  flip3End: 2.7,
+  morph3End: 3.1, // Resume settled, card top in view (nav "Resume" scrolls here)
 };
+
+const RESUME_TOP = 100;   // card top under the nav
+const RESUME_BOTTOM = 56; // gap under the card once scrolled to its end
 
 // the card leans toward the cursor on the hero only; the lean fades out
 // during the flip and stays off for every other section
@@ -81,20 +92,38 @@ function skillsPose(W, H) {
   return { x: (W - w) / 2, y: 130, w, h: Math.min(900, H * 0.95), rx: 32, scale: 1, bleed: 0 };
 }
 
+// flat and tall: as tall as the resume itself, running off the bottom of the screen
+function resumeWidth(W) {
+  return W <= 900 ? W - 24 : Math.min(1050, W * 0.77);
+}
+
+function resumePose(W, H, contentH) {
+  const w = resumeWidth(W);
+  return { x: (W - w) / 2, y: RESUME_TOP, w, h: contentH || H * 1.6, rx: 0, scale: 1, bleed: 0 };
+}
+
+// how far the card slides up to bring its bottom edge into view
+function resumeTravel(H, contentH) {
+  return Math.max(0, contentH + RESUME_TOP + RESUME_BOTTOM - H);
+}
+
 export default function CardStage({ active, onNavigate }) {
   const heroRef = useRef(null);
   const poseRef = useRef(null);
   const tiltRef = useRef(null);
   const flipRef = useRef(null);
   const sizeRef = useRef({ w: 0, h: 0 });
+  const measureRef = useRef(null);  // hidden copy of the resume, for its height
+  const resumeHRef = useRef(0);
+  const [resumeW, setResumeW] = useState(() => resumeWidth(window.innerWidth));
   const tiltKRef = useRef(1);
   const leanRef = useRef({ nx: 0, ny: 0 });
   const [face, setFace] = useState('hero');
   const [revealed, setRevealed] = useState(''); // which section's content is showing
   const [heroLine, setHeroLine] = useState({ x: 0, y: 0, w: 0, shown: true });
 
-  // sections past Skills aren't on the card yet: it slides away for those
-  const away = !['hero', 'about', 'skills'].includes(active);
+  // sections past Resume aren't on the card yet: it slides away for those
+  const away = !['hero', 'about', 'skills', 'resume'].includes(active);
   const awayRef = useRef(away);
   awayRef.current = away;
 
@@ -105,7 +134,7 @@ export default function CardStage({ active, onNavigate }) {
     const pose = poseRef.current, flipper = flipRef.current;
     if (!pose || !flipper) return undefined;
     // 0 → 1 each, eased by the timeline
-    const progress = { flip: 0, morph: 0, flip2: 0, morph2: 0 };
+    const progress = { flip: 0, morph: 0, flip2: 0, morph2: 0, flip3: 0, morph3: 0 };
     let settleT = 0;
     let lastAway = awayRef.current;
 
@@ -114,10 +143,16 @@ export default function CardStage({ active, onNavigate }) {
       const hero = heroPose(W, H, sizeRef.current);
       const about = aboutPose(W, H);
       const skills = skillsPose(W, H);
+      const resume = resumePose(W, H, resumeHRef.current);
 
       // ── flips: the face shown switches when the card is edge-on ──
       let shown;
-      if (progress.flip2 > 0) {
+      if (progress.flip3 > 0) {
+        // skills → resume: top edge goes over again
+        const a = progress.flip3 * 180;
+        shown = a > 90 ? 'resume' : 'skills';
+        flipper.style.transform = `rotateX(${a > 90 ? a - 180 : a}deg)`;
+      } else if (progress.flip2 > 0) {
         // about → skills: top edge goes over (rotate around the horizontal axis)
         const a = progress.flip2 * 180;
         shown = a > 90 ? 'skills' : 'about';
@@ -130,13 +165,19 @@ export default function CardStage({ active, onNavigate }) {
       }
 
       // ── morphs: blend poses ──
-      const p = progress.morph2 > 0
-        ? mix(about, skills, progress.morph2)
-        : mix(hero, about, progress.morph);
+      const p = progress.morph3 > 0
+        ? mix(skills, resume, progress.morph3)
+        : progress.morph2 > 0
+          ? mix(about, skills, progress.morph2)
+          : mix(hero, about, progress.morph);
+
+      // resume: past its settle point, scrolling slides the card up
+      const travel = resumeTravel(H, resumeHRef.current);
+      const read = Math.max(0, Math.min(travel, window.scrollY - TIMELINE.morph3End * H)) * progress.morph3;
 
       // later sections: the card slides up and out
       const isAway = awayRef.current;
-      const y = isAway ? -p.h - 200 : p.y;
+      const y = isAway ? -p.h - 200 : p.y - read;
       pose.style.width = `${p.w}px`;
       pose.style.height = `${p.h}px`;
       pose.style.opacity = isAway ? '0' : '1';
@@ -153,7 +194,8 @@ export default function CardStage({ active, onNavigate }) {
       // ── reveal once the card has settled in a pose ──
       let reveal = '';
       if (!isAway) {
-        if (progress.morph2 >= 0.995) reveal = 'skills';
+        if (progress.morph3 >= 0.995) reveal = 'resume';
+        else if (progress.morph2 >= 0.995 && progress.flip3 === 0) reveal = 'skills';
         else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
       }
       setRevealed(reveal);
@@ -180,7 +222,7 @@ export default function CardStage({ active, onNavigate }) {
       onUpdate: render,
       scrollTrigger: {
         start: 0,
-        end: () => window.innerHeight * T.morph2End,
+        end: () => window.innerHeight * T.morph3End,
         scrub: 0.4,
         invalidateOnRefresh: true,
       },
@@ -189,10 +231,33 @@ export default function CardStage({ active, onNavigate }) {
     tl.to(progress, { flip: 1, duration: T.flipEnd - T.flipStart, ease }, T.flipStart)
       .to(progress, { morph: 1, duration: T.morphEnd - T.flipEnd, ease }, T.flipEnd)
       .to(progress, { flip2: 1, duration: T.flip2End - T.flip2Start, ease }, T.flip2Start)
-      .to(progress, { morph2: 1, duration: T.morph2End - T.flip2End, ease }, T.flip2End);
+      .to(progress, { morph2: 1, duration: T.morph2End - T.flip2End, ease }, T.flip2End)
+      .to(progress, { flip3: 1, duration: T.flip3End - T.flip3Start, ease }, T.flip3Start)
+      .to(progress, { morph3: 1, duration: T.morph3End - T.flip3End, ease }, T.flip3End);
+
+    // resume height → card height, and the extra page length the card needs
+    // to slide its whole length past the screen (read by the Resume spacer)
+    const measureResume = () => {
+      const el = measureRef.current;
+      if (!el) return;
+      const h = el.offsetHeight + 2; // + the back face's top and bottom border
+      resumeHRef.current = h;
+      document.documentElement.style.setProperty(
+        '--resume-travel', `${resumeTravel(window.innerHeight, h)}px`,
+      );
+    };
+    measureResume();
+
+    const onResize = () => {
+      setResumeW(resumeWidth(window.innerWidth));
+      render();
+    };
+    // the plain scroll listener keeps the resume slide in step once the timeline has ended
+    const onScroll = () => render();
 
     render();
-    window.addEventListener('resize', render);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
     const ro = new ResizeObserver(() => {
       const el = heroRef.current;
       if (el) sizeRef.current = { w: el.offsetWidth, h: el.offsetHeight };
@@ -200,8 +265,16 @@ export default function CardStage({ active, onNavigate }) {
       ScrollTrigger.refresh();
     });
     if (heroRef.current) ro.observe(heroRef.current);
+    const roResume = new ResizeObserver(() => {
+      measureResume();
+      render();
+      ScrollTrigger.refresh();
+    });
+    if (measureRef.current) roResume.observe(measureRef.current);
     return () => {
-      window.removeEventListener('resize', render);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
+      roResume.disconnect();
       ro.disconnect();
       clearTimeout(settleT);
       tl.scrollTrigger?.kill();
@@ -246,9 +319,16 @@ export default function CardStage({ active, onNavigate }) {
             <div className={`card-face card-face--back${face !== 'hero' ? ' is-shown' : ''}`}>
               {face === 'about' && <AboutBack revealed={revealed === 'about'} />}
               {face === 'skills' && <SkillsBack revealed={revealed === 'skills'} />}
+              {face === 'resume' && <ResumeBack revealed={revealed === 'resume'} />}
             </div>
           </div>
         </div>
+      </div>
+
+      {/* invisible copy of the resume at card width, to measure its height */}
+      {/* (minus the back face's 1px border on each side, so lines wrap exactly as on the card) */}
+      <div className="resume-measure" ref={measureRef} style={{ width: resumeW - 2 }} aria-hidden="true">
+        <ResumeBack revealed />
       </div>
 
       {/* hero-only: line + buttons under the card */}

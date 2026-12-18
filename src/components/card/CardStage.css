@@ -125,3 +125,18 @@ section.card-spacer {
 section.card-spacer--about {
 	min-height: 100vh;
 }
+
+/* Resume: room for the flip/flatten, then the card's whole length, then a pause */
+section.card-spacer--resume {
+	min-height: calc(100vh + var(--resume-travel, 0px));
+}
+
+/* off-screen copy of the resume, only used to measure its height */
+.resume-measure {
+	position: absolute;
+	left: 0;
+	top: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translateX(-200vw);
+}
