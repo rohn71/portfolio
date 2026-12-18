@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import HeroFront from './HeroFront';
 import AboutBack from './AboutBack';
+import SkillsBack from './SkillsBack';
 import { gsap, ScrollTrigger } from '../../lib/smoothScroll';
 import './CardStage.css';
 
@@ -8,23 +9,30 @@ import './CardStage.css';
  * One card that lives above the page and changes pose per section.
  *
  * Layers (outer → inner):
- *   .card-pose    position, size, zoom
+ *   .card-pose    position, size, zoom, pitch tilt
  *   .card-tilt    small lean toward the cursor (hero only)
  *   .card-flipper the flip
  *   .card-face    front (hero) or back (section content)
  *
- * Hero → About is scrubbed by scroll position, in three stages:
- *   1. FLIP     the card turns over in place
- *   2. MORPH    it zooms and slides right until it reaches the About pose
- *   3. REVEAL   once it has settled, the photo and the text come in
+ * Every transition is scrubbed by scroll position, in three stages:
+ *   1. FLIP     the card turns over in place (content swaps when it's edge-on)
+ *   2. MORPH    it moves/zooms/tilts into the next section's pose
+ *   3. REVEAL   once it has settled, that section's content comes in
  * Scrolling back up plays the same stages in reverse.
+ *
+ *   hero ──flip sideways──▶ about ──flip top-over──▶ skills
  */
 
 // scroll positions, in viewport heights from the top of the page
 export const TIMELINE = {
+  // hero → about
   flipStart: 0.04,
   flipEnd: 0.3,
-  morphEnd: 0.75, // About is fully settled here (nav "About" scrolls to this)
+  morphEnd: 0.75, // About settled (nav "About" scrolls here)
+  // about → skills
+  flip2Start: 1.25,
+  flip2End: 1.5,
+  morph2End: 1.95, // Skills settled (nav "Skills" scrolls here)
 };
 
 // the card leans toward the cursor on the hero only; the lean fades out
@@ -35,17 +43,23 @@ function writeLean(tilt, lean, k) {
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (a, b, t) => {
+  const out = {};
+  for (const k of Object.keys(a)) out[k] = lerp(a[k], b[k], t);
+  return out;
+};
 
+// ── poses: x, y = top-left on screen; rx = tilt back (deg); bleed = px off the right edge ──
 function heroPose(W, H, size) {
   const w = size.w || Math.min(W - 32, 760);
   const h = size.h || 520;
   const below = 120; // room for the line + buttons under the card
-  return { x: (W - w) / 2, y: Math.max(100, (H - h - below) / 2 + 30), w, h, scale: 1, bleed: 0 };
+  return { x: (W - w) / 2, y: Math.max(100, (H - h - below) / 2 + 30), w, h, rx: 0, scale: 1, bleed: 0 };
 }
 
 function aboutPose(W, H) {
   if (W <= 900) {
-    return { x: 12, y: 150, w: W - 24, h: H - 170, scale: 1, bleed: 0 };
+    return { x: 12, y: 150, w: W - 24, h: H - 170, rx: 0, scale: 1, bleed: 0 };
   }
   const scale = 1.04; // "a little zoomed in"
   const w = Math.min(1180, W * 0.72);
@@ -54,7 +68,17 @@ function aboutPose(W, H) {
   const y = Math.max(104, (H - h) / 2 + 30);
   // part of the card runs off the right edge; keep the copy inside the screen
   const bleed = Math.max(0, x + w * (1 + (scale - 1) / 2) - W);
-  return { x, y, w, h, scale, bleed };
+  return { x, y, w, h, rx: 0, scale, bleed };
+}
+
+// laid back like a pitch: far edge near the nav, near edge running off the bottom
+function skillsPose(W, H) {
+  if (W <= 900) {
+    const w = W - 24;
+    return { x: 12, y: 120, w, h: H * 0.95, rx: 22, scale: 1, bleed: 0 };
+  }
+  const w = Math.min(1000, W * 0.62);
+  return { x: (W - w) / 2, y: 130, w, h: Math.min(900, H * 0.95), rx: 32, scale: 1, bleed: 0 };
 }
 
 export default function CardStage({ active, onNavigate }) {
@@ -66,11 +90,11 @@ export default function CardStage({ active, onNavigate }) {
   const tiltKRef = useRef(1);
   const leanRef = useRef({ nx: 0, ny: 0 });
   const [face, setFace] = useState('hero');
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(''); // which section's content is showing
   const [heroLine, setHeroLine] = useState({ x: 0, y: 0, w: 0, shown: true });
 
-  // sections past About aren't on the card yet: it slides away for those
-  const away = active !== 'hero' && active !== 'about';
+  // sections past Skills aren't on the card yet: it slides away for those
+  const away = !['hero', 'about', 'skills'].includes(active);
   const awayRef = useRef(away);
   awayRef.current = away;
 
@@ -80,7 +104,8 @@ export default function CardStage({ active, onNavigate }) {
   useEffect(() => {
     const pose = poseRef.current, flipper = flipRef.current;
     if (!pose || !flipper) return undefined;
-    const progress = { flip: 0, morph: 0 }; // 0 → 1 each, eased by the timeline
+    // 0 → 1 each, eased by the timeline
+    const progress = { flip: 0, morph: 0, flip2: 0, morph2: 0 };
     let settleT = 0;
     let lastAway = awayRef.current;
 
@@ -88,33 +113,51 @@ export default function CardStage({ active, onNavigate }) {
       const W = window.innerWidth, H = window.innerHeight;
       const hero = heroPose(W, H, sizeRef.current);
       const about = aboutPose(W, H);
+      const skills = skillsPose(W, H);
 
-      // 1. flip: 0 → 180°. Front shows until edge-on, then the back.
-      const angle = progress.flip * 180;
-      const showBack = angle > 90;
-      flipper.style.transform = `rotateY(${showBack ? 180 - angle : -angle}deg)`;
+      // ── flips: the face shown switches when the card is edge-on ──
+      let shown;
+      if (progress.flip2 > 0) {
+        // about → skills: top edge goes over (rotate around the horizontal axis)
+        const a = progress.flip2 * 180;
+        shown = a > 90 ? 'skills' : 'about';
+        flipper.style.transform = `rotateX(${a > 90 ? a - 180 : a}deg)`;
+      } else {
+        // hero → about: sideways (rotate around the vertical axis)
+        const a = progress.flip * 180;
+        shown = a > 90 ? 'about' : 'hero';
+        flipper.style.transform = `rotateY(${a > 90 ? 180 - a : -a}deg)`;
+      }
 
-      // 2. morph: zoom + slide toward the About pose
-      const m = progress.morph;
-      const p = {};
-      for (const k of Object.keys(hero)) p[k] = lerp(hero[k], about[k], m);
+      // ── morphs: blend poses ──
+      const p = progress.morph2 > 0
+        ? mix(about, skills, progress.morph2)
+        : mix(hero, about, progress.morph);
 
       // later sections: the card slides up and out
       const isAway = awayRef.current;
-      const y = isAway ? -p.h - 160 : p.y;
+      const y = isAway ? -p.h - 200 : p.y;
       pose.style.width = `${p.w}px`;
       pose.style.height = `${p.h}px`;
       pose.style.opacity = isAway ? '0' : '1';
-      pose.style.transform = `translate3d(${p.x}px, ${y}px, 0) scale(${p.scale})`;
+      pose.style.transform = `translate3d(${p.x}px, ${y}px, 0) rotateX(${p.rx}deg) scale(${p.scale})`;
       pose.style.setProperty('--card-h', `${p.h}px`);
+      pose.style.setProperty('--card-rx', p.rx.toFixed(2));
       pose.style.setProperty('--bleed', `${p.bleed}px`);
       pose.classList.toggle('is-away', isAway);
 
       tiltKRef.current = isAway ? 0 : 1 - progress.flip;
       if (tiltRef.current) writeLean(tiltRef.current, leanRef.current, tiltKRef.current);
-      setFace(showBack ? 'about' : 'hero');
-      // 3. reveal once the card has settled
-      setRevealed(m >= 0.995 && !isAway);
+      setFace(shown);
+
+      // ── reveal once the card has settled in a pose ──
+      let reveal = '';
+      if (!isAway) {
+        if (progress.morph2 >= 0.995) reveal = 'skills';
+        else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
+      }
+      setRevealed(reveal);
+
       const line = { x: hero.x, y: hero.y + hero.h + 26, w: hero.w, shown: progress.flip < 0.02 && !isAway };
       setHeroLine((old) => (
         old.x === line.x && old.y === line.y && old.w === line.w && old.shown === line.shown ? old : line
@@ -132,18 +175,21 @@ export default function CardStage({ active, onNavigate }) {
 
     // timeline time is measured in viewport heights of scroll, so the stage
     // boundaries in TIMELINE line up with the page; scrub smooths the motion
-    const { flipStart, flipEnd, morphEnd } = TIMELINE;
+    const T = TIMELINE;
     const tl = gsap.timeline({
       onUpdate: render,
       scrollTrigger: {
         start: 0,
-        end: () => window.innerHeight * morphEnd,
+        end: () => window.innerHeight * T.morph2End,
         scrub: 0.4,
         invalidateOnRefresh: true,
       },
     });
-    tl.to(progress, { flip: 1, duration: flipEnd - flipStart, ease: 'power2.inOut' }, flipStart)
-      .to(progress, { morph: 1, duration: morphEnd - flipEnd, ease: 'power2.inOut' }, flipEnd);
+    const ease = 'power2.inOut';
+    tl.to(progress, { flip: 1, duration: T.flipEnd - T.flipStart, ease }, T.flipStart)
+      .to(progress, { morph: 1, duration: T.morphEnd - T.flipEnd, ease }, T.flipEnd)
+      .to(progress, { flip2: 1, duration: T.flip2End - T.flip2Start, ease }, T.flip2Start)
+      .to(progress, { morph2: 1, duration: T.morph2End - T.flip2End, ease }, T.flip2End);
 
     render();
     window.addEventListener('resize', render);
@@ -198,7 +244,8 @@ export default function CardStage({ active, onNavigate }) {
               <HeroFront ref={heroRef} />
             </div>
             <div className={`card-face card-face--back${face !== 'hero' ? ' is-shown' : ''}`}>
-              <AboutBack revealed={revealed} />
+              {face === 'about' && <AboutBack revealed={revealed === 'about'} />}
+              {face === 'skills' && <SkillsBack revealed={revealed === 'skills'} />}
             </div>
           </div>
         </div>
