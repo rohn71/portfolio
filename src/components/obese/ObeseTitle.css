@@ -1,0 +1,40 @@
+.obese-title {
+	--gh: clamp(1.7rem, 3vw, 2.6rem); /* glyph height */
+	margin: 0;
+	line-height: 0;
+	color: var(--text);
+}
+
+.obese-title-line {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--gh) * 0.32) calc(var(--gh) * 0.38); /* line gap, word gap */
+}
+
+.obese-title-word {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: calc(var(--gh) * 0.05);
+	white-space: nowrap;
+}
+
+.obese-title-glyph {
+	height: var(--gh);
+	width: auto;
+	aspect-ratio: 2 / 3;
+	display: block;
+	overflow: visible;
+}
+
+.obese-title-face {
+	fill: currentColor;
+}
+
+.obese-title-dot {
+	display: block;
+	width: calc(var(--gh) * 0.17);
+	height: calc(var(--gh) * 0.17);
+	margin-left: calc(var(--gh) * 0.04);
+	border-radius: 30%;
+	background: var(--accent);
+}

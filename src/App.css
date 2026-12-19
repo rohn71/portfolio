@@ -1,32 +1,87 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Bebas+Neue&family=Caveat:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
+/*
+ * Design tokens: the whole site draws from these.
+ *   one typeface (Instrument Sans) + a mono for dates and small print (DM Mono);
+ *   the name is the only other face (Obese, drawn as SVG)
+ *   navy for the page and the card, off-white text, one muted grey, and the
+ *   name's yellow as the only accent
+ */
 :root {
-  --bg:         #0a1628;
-  --bg-card:    #0d1f36;
-  --bg-raised:  #122947;
+  --bg:         #0b1424;
+  --surface:    #14284a;   /* the card: hero frame and card back */
+  --surface-2:  #1b3358;   /* raised on the card: tiles, nav */
+  --line:       rgb(237 241 247 / 0.1);
+  --line-strong:rgb(237 241 247 / 0.22);
+  --text:       #edf1f7;
+  --muted:      #9aa9bf;
   --accent:     #f5c842;
-  --accent-dim: #4a9eff;
-  --text:       #e8f4ff;
-  --text-muted: #8ab4d8;
-  --border:     #e8f4ff;
-  --line-soft:  rgba(74, 158, 255, 0.28);
-  --line-dash:  rgba(74, 158, 255, 0.35);
-  --font-head:  'Bebas Neue', sans-serif;
-  --font-mono:  'Space Mono', monospace;
-  --font-doodle:'Caveat', cursive;
-  --shadow:     6px 6px 0px var(--accent);
-  --shadow-sm:  3px 3px 0px var(--accent-dim);
+  --on-accent:  #0b1424;
+
+  /* the page around the card (nav, line under the hero, Connect panel);
+     same as the card's in dark themes, different on a light table */
+  --page-text:        var(--text);
+  --page-muted:       var(--muted);
+  --page-line:        var(--line);
+  --page-line-strong: var(--line-strong);
+
+  --name:       var(--accent);           /* the name on the card (and its full stop) */
+  --logo:       var(--accent);
+  --nav-bg:     rgb(20 40 74 / 0.85);
+  --edge:       #0d1d36;               /* the thin edge under raised tiles */
+  --window-bg:  transparent;           /* behind the name, inside the frame */
+  --name-ex-near:  rgb(217 168 30);    /* the name's 3D depth, near → far */
+  --name-ex-far:   rgb(96 66 6);
+  --title-ex-near: rgb(104 134 182);   /* section titles' 3D depth */
+  --title-ex-far:  rgb(16 30 56);
+  --glow-warm:  rgb(245 200 66 / 0.13);  /* light under the card: hero, connect */
+  --glow-cool:  rgb(74 140 255 / 0.17);  /* … and the sections in between */
+
+  --font-sans:  'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:  'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+
+  --fs-xs:   0.78rem;
+  --fs-sm:   0.875rem;
+  --fs-base: 1rem;
+  --fs-lg:   1.125rem;
+  --fs-h3:   1.125rem;
+  --fs-h2:   clamp(1.9rem, 3.2vw, 2.6rem);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 /* smooth scrolling comes from Lenis (src/lib/smoothScroll.js) */
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  cursor: crosshair;
 }
+
+h1, h2, h3 {
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); letter-spacing: -0.01em; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 main {
   position: relative;
   z-index: 1;
@@ -34,69 +89,199 @@ main {
 
 section {
   min-height: 100vh;
-  padding: 5rem 2rem;
-  max-width: 1300px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   position: relative;
-  border-top: 1px dashed var(--line-dash);
 }
 
-section:nth-of-type(even) {
-  background: linear-gradient(90deg, rgba(97, 169, 255, 0.05));
-}
-
-.section-label {
-  font-family: var(--font-doodle);
-  font-weight: 600;
-  color: var(--accent);
-  font-size: clamp(3rem, 3vw, 5rem);
-  margin-bottom: 1.25rem;
-  display: flex;
+/* ── buttons: one primary (yellow) and one quiet style, used everywhere ── */
+.btn {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  letter-spacing: 0.03em;
-  opacity: 0.95;
+  gap: 0.4rem;
+  font: 500 var(--fs-sm) / 1 var(--font-sans);
+  text-decoration: none;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* .section-label::before {
-  content: '-';
-  color: var(--accent);
-  font-family: var(--font-doodle);
-  font-size: clamp(3rem, 3vw, 5rem);
-} */
+.btn:hover {
+  border-color: var(--text);
+}
 
-.neu-card {
-  background: var(--bg-card);
-  border: 2px solid var(--border);
-  transition: transform 0.15s, box-shadow 0.15s;
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
-.neu-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 var(--accent);
+
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent), white 18%);
+  border-color: color-mix(in srgb, var(--accent), white 18%);
 }
-.tag {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  padding: 4px 10px;
-  border: 1.5px solid var(--accent-dim);
-  color: var(--accent-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
+
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--accent); }
-::selection { background: var(--accent); color: #0a1628; }
+::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
-@media (max-width: 768px) {
-  section {
-    padding: 4.5rem 1.2rem;
-  }
+/* the yellow full stop after headings, echoing the one after the name */
+.accent-dot { color: var(--accent); }
+
+/* the page around the card reads the page colours (they differ on a light table) */
+.pill-nav,
+.hero-extras,
+.connect-panel {
+  --text: var(--page-text);
+  --muted: var(--page-muted);
+  --line: var(--page-line);
+  --line-strong: var(--page-line-strong);
 }
 
-/* the yellow full stop after headings */
-.accent-dot { color: var(--accent); }
+/* ═══ colour themes (try them with the swatches, bottom-left, in development) ═══ */
+
+/* burgundy card stock and gold, like a premium collectible */
+:root[data-theme="oxblood"] {
+  --bg: #140b0d;
+  --surface: #3a1520;
+  --surface-2: #4b1d2a;
+  --line: rgb(245 236 230 / 0.1);
+  --line-strong: rgb(245 236 230 / 0.22);
+  --text: #f5ece6;
+  --muted: #c2a7a5;
+  --accent: #e9b949;
+  --on-accent: #1b0e0c;
+  --nav-bg: rgb(58 21 32 / 0.85);
+  --edge: #200810;
+  --title-ex-near: rgb(160 82 96);
+  --title-ex-far: rgb(40 10 16);
+  --glow-warm: rgb(233 185 73 / 0.14);
+  --glow-cool: rgb(200 60 85 / 0.16);
+}
+
+/* deep green, like a card table */
+:root[data-theme="forest"] {
+  --bg: #0a1512;
+  --surface: #15352b;
+  --surface-2: #1d4538;
+  --line: rgb(236 244 239 / 0.1);
+  --line-strong: rgb(236 244 239 / 0.22);
+  --text: #ecf4ef;
+  --muted: #9ab4a8;
+  --accent: #f5c842;
+  --on-accent: #0a1512;
+  --nav-bg: rgb(21 53 43 / 0.85);
+  --edge: #0b231b;
+  --title-ex-near: rgb(92 146 124);
+  --title-ex-far: rgb(10 32 25);
+  --glow-warm: rgb(245 200 66 / 0.13);
+  --glow-cool: rgb(70 200 150 / 0.13);
+}
+
+/* near-black graphite with a tangerine name */
+:root[data-theme="graphite"] {
+  --bg: #0f1012;
+  --surface: #1c1e23;
+  --surface-2: #26292f;
+  --line: rgb(242 242 240 / 0.1);
+  --line-strong: rgb(242 242 240 / 0.2);
+  --text: #f2f2f0;
+  --muted: #a2a5ac;
+  --accent: #ff7a45;
+  --on-accent: #120a06;
+  --nav-bg: rgb(28 30 35 / 0.85);
+  --edge: #0b0c0e;
+  --name-ex-near: rgb(214 92 44);
+  --name-ex-far: rgb(84 30 8);
+  --title-ex-near: rgb(112 116 126);
+  --title-ex-far: rgb(18 19 22);
+  --glow-warm: rgb(255 122 69 / 0.13);
+  --glow-cool: rgb(160 170 190 / 0.1);
+}
+
+/* ── light: a dark card on a warm paper table ──
+   the table (shared by every paper-* theme) */
+:root[data-theme^="paper"] {
+  --bg: #ebe4d6;
+  --page-text: #1c2333;
+  --page-muted: #5f6574;
+  --page-line: rgb(28 35 51 / 0.14);
+  --page-line-strong: rgb(28 35 51 / 0.3);
+  --nav-bg: rgb(255 252 245 / 0.7);
+  --logo: #1c2333;
+  --title-ex-near: rgb(140 150 170);
+  --title-ex-far: rgb(60 66 80);
+  --glow-warm: rgb(245 200 66 / 0.3);
+}
+
+/* … and the card on it */
+:root[data-theme="paper"] {           /* navy */
+  --window-bg: #0e1828;
+  --glow-cool: rgb(20 40 74 / 0.16);
+}
+
+:root[data-theme="paper-ink"] {       /* near-black, yellow name */
+  --surface: #1c1b1f;
+  --surface-2: #29282d;
+  --text: #f3efe6;
+  --muted: #aaa59c;
+  --line: rgb(243 239 230 / 0.1);
+  --line-strong: rgb(243 239 230 / 0.22);
+  --edge: #0d0c0f;
+  --window-bg: #121114;
+  --glow-cool: rgb(28 27 31 / 0.16);
+}
+
+:root[data-theme="paper-oxblood"] {   /* burgundy, gold name */
+  --surface: #4a1624;
+  --surface-2: #5d1e30;
+  --text: #f8eee8;
+  --muted: #d3b2ae;
+  --line: rgb(248 238 232 / 0.1);
+  --line-strong: rgb(248 238 232 / 0.22);
+  --accent: #eebd45;
+  --on-accent: #2a0b14;
+  --edge: #2a0a14;
+  --window-bg: #2b0c15;
+  --title-ex-near: rgb(160 90 102);
+  --title-ex-far: rgb(60 18 30);
+  --glow-warm: rgb(238 189 69 / 0.3);
+  --glow-cool: rgb(74 22 36 / 0.16);
+}
+
+:root[data-theme="paper-forest"] {    /* deep green, yellow name */
+  --surface: #1d3c30;
+  --surface-2: #264a3c;
+  --text: #eef4ef;
+  --muted: #a6bdb2;
+  --line: rgb(238 244 239 / 0.1);
+  --line-strong: rgb(238 244 239 / 0.22);
+  --edge: #0f2219;
+  --window-bg: #10241c;
+  --title-ex-near: rgb(110 150 130);
+  --title-ex-far: rgb(25 55 43);
+  --glow-cool: rgb(29 60 48 / 0.16);
+}
+
+:root[data-theme="paper-terracotta"] { /* rust card, cream name; ink buttons on the page */
+  --surface: #a3472c;
+  --surface-2: #b5573b;
+  --text: #fff4ea;
+  --muted: #f3cdbb;
+  --line: rgb(255 244 234 / 0.14);
+  --line-strong: rgb(255 244 234 / 0.3);
+  --accent: #1c2333;
+  --on-accent: #f6efe3;
+  --name: #fff1d8;
+  --name-ex-near: rgb(122 46 24);
+  --name-ex-far: rgb(52 16 7);
+  --edge: #6e2a17;
+  --window-bg: #5c2314;
+  --title-ex-near: rgb(150 70 45);
+  --title-ex-far: rgb(70 25 12);
+  --glow-warm: rgb(163 71 44 / 0.22);
+  --glow-cool: rgb(163 71 44 / 0.18);
+}

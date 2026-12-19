@@ -2,19 +2,17 @@ import React from 'react';
 import { SKILL_TILES } from '../../constants';
 import './SkillsBack.css';
 
-// formation, back row → front row (15 skills: 3-4-4-4)
-const FORMATION = [3, 4, 4, 4];
-// row depth on the pitch (% from the far edge); the front of the card runs off-screen
-const ROW_Y = [23, 42, 61, 80];
+// the Skills card is portrait: five rows of three, back row → front row (15 skills).
+// rows: % depth on the pitch from the far edge
+const FORMATION = [3, 3, 3, 3, 3];
+const ROWS = [14, 29, 44, 59, 74];
 
 function lineup(tiles) {
   const out = [];
   let i = 0;
   FORMATION.forEach((count, row) => {
     for (let c = 0; c < count && i < tiles.length; c++, i++) {
-      // even spacing across the row, every other row nudged sideways for a staggered look
-      const nudge = row % 2 ? -3 : 3;
-      out.push({ ...tiles[i], x: ((c + 0.5) / count) * 100 + (count === 3 ? 0 : nudge), y: ROW_Y[row], order: i });
+      out.push({ ...tiles[i], x: ((c + 0.5) / count) * 100, y: ROWS[row], order: i });
     }
   });
   return out;

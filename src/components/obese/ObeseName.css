@@ -32,5 +32,5 @@
 	height: calc(var(--gh) * 0.17);
 	margin-left: calc(var(--gh) * 0.03);
 	border-radius: 30%;
-	background: var(--accent);
+	background: var(--name, var(--accent));
 }

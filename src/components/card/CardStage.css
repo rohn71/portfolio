@@ -8,30 +8,56 @@
 	overflow: hidden;
 }
 
+/* ── the light under the card: follows it, gold for hero/connect, blue between ── */
+.card-glow {
+	--glow-mix: 0%;
+	position: absolute;
+	/* warm under the hero and Connect, cool in between (theme tokens) */
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, var(--glow-cool) var(--glow-mix), var(--glow-warm)),
+		transparent
+	);
+	left: 0;
+	top: 0;
+	pointer-events: none;
+	will-change: transform;
+}
+
 /* ── pose: where the card sits for the current section ── */
 .card-pose {
 	position: absolute;
 	left: 0;
 	top: 0;
-	transform-origin: 50% 0;
+	/* pivots are worked out in the transform itself (CardStage render) */
+	transform-origin: 0 0;
 	transform-style: preserve-3d;
 	pointer-events: auto;
 	/* follows the scroll every frame (GSAP scrub does the smoothing) */
-	transition: opacity 0.5s ease;
 	will-change: transform;
 }
 
-/* leaving for / coming back from a section that isn't on the card */
-.card-pose.is-settling {
-	transition:
-		transform 0.9s cubic-bezier(0.45, 0, 0.25, 1),
-		width 0.9s cubic-bezier(0.45, 0, 0.25, 1),
-		height 0.9s cubic-bezier(0.45, 0, 0.25, 1),
-		opacity 0.6s ease;
+/* hero: clicking the card scrolls on to About (the card flips on the way) */
+.card-pose.is-flippable {
+	cursor: pointer;
 }
 
-.card-pose.is-away {
-	pointer-events: none;
+.card-pose.is-flippable:focus-visible {
+	outline: none;
+}
+
+.card-pose.is-flippable:focus-visible .card-face {
+	outline: 2px solid var(--accent);
+	outline-offset: 6px;
+	border-radius: var(--r-lg);
+}
+
+/* "click to flip" on a mouse, "tap to flip" on touch */
+.hint-touch { display: none; }
+
+@media (hover: none) {
+	.hint-fine { display: none; }
+	.hint-touch { display: inline; }
 }
 
 /* ── tilt toward the cursor ── */
@@ -72,24 +98,63 @@
 	top: 0;
 }
 
-/* the back: a printed card back in the frame's navy */
+/* the back: plain card stock in the frame's navy, with a faint generative
+   fingerprint (src/lib/fingerprint.js) placed per section */
 .card-face--back {
-	border-radius: 18px;
-	background:
-		radial-gradient(120% 90% at 15% 0%, rgb(74 158 255 / 0.16), transparent 60%),
-		linear-gradient(160deg, #1b4078, #112a52);
-	border: 1px solid rgb(232 244 255 / 0.16);
-	box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+	border-radius: var(--r-lg);
+	background-color: var(--surface);
+	background-image: var(--card-print, none);
+	background-repeat: no-repeat;
+	background-size: 1100px 1100px;
+	background-position: center;
+	border: 1px solid var(--line);
+	box-shadow: 0 30px 60px rgb(0 0 0 / 0.45);
 }
 
-/* inner printed border, like a trading card */
-.card-face--back::before {
-	content: '';
+/* the card number, printed in the top corner of every back
+   (on About the card runs off the screen, so it moves in by the bleed) */
+.card-face--back::after {
+	content: attr(data-card-no);
 	position: absolute;
-	inset: 12px;
-	border-radius: 12px;
-	border: 1px dashed rgb(232 244 255 / 0.18);
+	top: 16px;
+	right: calc(var(--bleed, 0px) + 20px);
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	letter-spacing: 0.04em;
+	color: var(--muted);
+	opacity: 0.8;
 	pointer-events: none;
+}
+
+/* phones: the About photo sits over the card's top edge, right where the number would be */
+@media (max-width: 900px) {
+	.card-face--back.card-face--about::after {
+		content: none;
+	}
+}
+
+/* the footer card's top strip already carries the footer line, and the
+   Skills lineup fills its card right up to the corners */
+.card-face--back.card-face--connect::after,
+.card-face--back.card-face--skills::after {
+	content: none;
+}
+
+/* About: the photo sits in the middle of the print, on the card's left edge */
+.card-face--back.card-face--about {
+	--print: calc(var(--card-h, 600px) * 1.9);
+	background-size: var(--print) var(--print);
+	background-position: calc(var(--print) / -2) 50%;
+}
+
+/* Resume: several screens tall; the print marks its top corner */
+.card-face--back.card-face--resume {
+	background-position: calc(100% + 380px) -380px;
+}
+
+/* Connect: only the top strip shows; the print's upper edge peeks in */
+.card-face--back.card-face--connect {
+	background-position: 50% 30%;
 }
 
 /* ── hero: line + buttons under the card ── */
@@ -109,7 +174,7 @@
 }
 
 .hero-extras .hero-ctas {
-	margin-top: 1rem;
+	margin-top: 1.1rem;
 }
 
 /* ── page spacers: empty sections that give each card pose its scroll room ── */
@@ -139,4 +204,9 @@ section.card-spacer--resume {
 	visibility: hidden;
 	pointer-events: none;
 	transform: translateX(-200vw);
+}
+
+/* Connect: room for the shrink, spin and slide down (the last section) */
+section.card-spacer--connect {
+	min-height: 110vh;
 }

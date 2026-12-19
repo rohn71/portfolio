@@ -22,8 +22,9 @@
 	height: 100%;
 	display: grid;
 	place-items: center;
-	background: var(--bg-card);
-	border: 2px solid var(--border);
+	background: var(--surface-2);
+	border: 1px solid var(--line-strong);
+	box-shadow: 0 24px 48px rgb(0 0 0 / 0.35);
 	border-radius: 42% 58% 54% 46% / 44% 42% 58% 56%;
 	overflow: hidden;
 }
@@ -36,20 +37,10 @@
 }
 
 .about-photo-placeholder {
-	color: var(--text-muted);
-	font-size: 0.8rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	color: var(--muted);
+	font-size: var(--fs-sm);
 	text-align: center;
 	padding: 1.5rem;
-}
-
-.about-photo-border {
-	position: absolute;
-	inset: 14px;
-	border: 1px dashed var(--accent);
-	opacity: 0.35;
-	border-radius: inherit;
 }
 
 /* ── copy: starts right of the photo, stops before the screen edge ── */
@@ -63,66 +54,38 @@
 }
 
 .about-title {
-	font-family: var(--font-head);
-	font-size: clamp(2.2rem, 4vw, 3.4rem);
-	line-height: 0.95;
-	letter-spacing: 0.01em;
-	color: var(--text);
-}
-
-.about-title-dot {
-	color: var(--accent);
+	margin-bottom: 0.4rem;
 }
 
 .about-text {
-	margin-top: 1rem;
+	margin-top: 1.1rem;
 	display: grid;
-	gap: 0.7rem;
-	color: var(--text-muted);
-	font-size: clamp(0.82rem, 1vw, 0.95rem);
+	gap: 0.8rem;
+	color: var(--muted);
+	font-size: clamp(0.95rem, 1.05vw, 1.05rem);
 	line-height: 1.65;
-	max-width: 62ch;
+	max-width: 54ch;
 }
 
 .about-place {
-	color: var(--accent);
+	color: var(--text);
 }
 
-.about-stats {
+/* two plain facts on one line, no boxes */
+.about-facts {
 	margin-top: 1.4rem;
 	display: flex;
-	gap: 0.9rem;
 	flex-wrap: wrap;
+	gap: 0.4rem 1.6rem;
+	color: var(--muted);
+	font-size: var(--fs-sm);
 }
 
-.about-stat {
-	display: grid;
-	gap: 0.1rem;
-	min-width: 7.5rem;
-	padding: 0.7rem 1rem;
-	border-radius: 10px;
-	background: rgb(10 22 40 / 0.55);
-	border: 1px solid rgb(232 244 255 / 0.18);
-}
-
-.about-stat-num {
-	font-family: var(--font-head);
-	font-size: 2rem;
-	line-height: 1;
-	color: var(--accent);
-}
-
-.about-stat-num small {
-	font-size: 0.95rem;
-	margin-left: 0.15rem;
-	color: var(--text-muted);
-}
-
-.about-stat-label {
-	font-size: 0.72rem;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--text-muted);
+.about-fact strong {
+	color: var(--text);
+	font-weight: 600;
+	font-size: var(--fs-lg);
+	margin-right: 0.2rem;
 }
 
 /* short screens: let the copy scroll inside the card */

@@ -1,6 +1,3 @@
-#page-loader{position:fixed;inset:0;background:#0a1628;display:flex;align-items:center;justify-content:center;z-index:9999;gap:.6rem;clip-path:circle(150% at 50% 50%);transition:clip-path .6s cubic-bezier(.4,0,.2,1),visibility .6s}
-#page-loader.hidden{clip-path:circle(0% at 50% 50%);visibility:hidden}
-#page-loader span{width:10px;height:10px;border-radius:50%;background:#4a9eff;animation:lb 1.2s ease-in-out infinite}
-#page-loader span:nth-child(2){animation-delay:.2s}
-#page-loader span:nth-child(3){animation-delay:.4s}
-@keyframes lb{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-12px);opacity:1}}
+/* a plain cover in the page colour until the app is ready; the card is then dealt in */
+#page-loader{position:fixed;inset:0;background:#0b1424;z-index:9999;transition:opacity .35s ease,visibility .35s}
+#page-loader.hidden{opacity:0;visibility:hidden}

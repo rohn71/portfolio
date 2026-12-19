@@ -1,4 +1,4 @@
-/* the resume sits inside the card's printed border */
+/* the resume, laid out on the card */
 .resume-back {
 	padding: 2.6rem clamp(1.4rem, 3vw, 2.8rem) 2.8rem;
 }
@@ -11,136 +11,85 @@
 }
 
 .resume-heading {
-	font-family: var(--font-head);
-	font-size: clamp(2rem, 4vw, 3rem);
-	line-height: 0.9;
+	--gh: clamp(1.9rem, 3.4vw, 3rem);
 }
-
-.resume-download-btn {
-	text-decoration: none;
-	color: #101010;
-	background: var(--accent);
-	border: 2px solid var(--accent);
-	padding: 0.6rem 0.8rem;
-	font-weight: 700;
-	text-transform: lowercase;
-	position: relative;
-	overflow: hidden;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	z-index: 0;
-	transition: color 0.25s ease, transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.resume-download-btn::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: #101010;
-	transform: translateX(-101%);
-	transition: transform 0.3s cubic-bezier(.4, 0, .2, 1);
-	z-index: -1;
-}
-
-.resume-download-btn:hover::before {
-	transform: translateX(0);
-}
-
-.resume-download-btn:hover {
-	color: var(--accent);
-	transform: translate(-3px, -3px);
-	box-shadow: 5px 5px 0 #101010;
-}
-
-.btn-arrow {
-	display: inline-block;
-	transition: transform 0.15s ease;
-}
-
-.resume-download-btn:hover .btn-arrow {
-	animation: arrow-bounce 0.7s ease infinite;
-}
-
-@keyframes arrow-bounce {
-	0%, 100% { transform: translateY(0); }
-	50%       { transform: translateY(4px); }
-}
-
 
 .resume-columns {
-	margin-top: 1.6rem;
+	margin-top: 2rem;
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.1rem;
+	gap: 1.6rem;
 }
 
 .resume-column {
 	display: grid;
-	gap: 0.65rem;
+	align-content: start;
+	gap: 0.9rem;
 }
 
 .resume-column-heading {
-	font-family: var(--font-body);
-	font-size: 1.5rem;
-	color: var(--accent);
-	font-weight: 600;
+	font-size: var(--fs-sm);
+	font-weight: 500;
+	letter-spacing: 0;
+	color: var(--muted);
 }
 
 .resume-column-heading-secondary {
-	margin-top: 0.3rem;
+	margin-top: 0.8rem;
 }
 
+/* the timeline: one hairline with a dot per entry */
 .resume-column-stack {
 	position: relative;
 	display: grid;
-	gap: 0.85rem;
+	gap: 0.9rem;
 }
 
 .resume-column-stack::before {
 	content: '';
 	position: absolute;
-	left: 10px;
-	top: 0;
-	bottom: 0;
-	width: 2px;
-	background: linear-gradient(180deg, rgba(97, 169, 255, 0.55), rgba(97, 169, 255, 0.18));
+	left: 4px;
+	top: 0.6rem;
+	bottom: 0.6rem;
+	width: 1px;
+	background: var(--line-strong);
 }
 
 .timeline-entry {
 	position: relative;
-	padding-left: 1.85rem;
+	padding-left: 1.5rem;
 }
 
 .timeline-node {
 	position: absolute;
-	left: 2px;
-	top: 0.95rem;
-	width: 16px;
-	height: 16px;
-	border: 2px solid;
-	border-radius: 999px;
-	background: var(--bg);
-	display: grid;
-	place-items: center;
+	left: 0;
+	top: 1.35rem;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--surface);
+	border: 1px solid var(--muted);
 	z-index: 1;
 }
 
-.timeline-node-inner {
-	width: 7px;
-	height: 7px;
-	border-radius: 999px;
+/* the current role gets the accent */
+.resume-column:first-child .timeline-entry:first-child .timeline-node {
+	background: var(--accent);
+	border-color: var(--accent);
 }
 
 .timeline-card {
-	padding: 0.9rem;
+	padding: 1.1rem 1.2rem 1.2rem;
+	border-radius: var(--r-md);
+	background: rgb(237 241 247 / 0.03);
+	border: 1px solid var(--line);
 }
 
 .timeline-card-head {
 	display: flex;
 	justify-content: space-between;
 	gap: 0.5rem;
-	align-items: center;
+	align-items: baseline;
 }
 
 .timeline-card-head.no-type-tag {
@@ -148,25 +97,26 @@
 }
 
 .timeline-type-tag {
-	border: 1px solid;
-	font-size: 0.68rem;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-	padding: 0.2rem 0.45rem;
+	font-size: var(--fs-xs);
+	color: var(--muted);
 }
 
+/* dates and tech: the mono's job */
 .timeline-period,
-.timeline-org,
-.timeline-points li {
-	color: var(--text-muted);
+.timeline-role-period,
+.timeline-tech {
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	color: var(--muted);
 }
 
 .timeline-title {
-	margin-top: 0.45rem;
+	margin-top: 0.35rem;
+	font-size: var(--fs-lg);
 }
 
 .timeline-title-row {
-	margin-top: 0.45rem;
+	margin-top: 0.35rem;
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
@@ -178,13 +128,13 @@
 }
 
 .timeline-period-inline {
-	font-size: 0.82rem;
 	white-space: nowrap;
 }
 
 .timeline-org {
-	margin-top: 0.2rem;
-	font-size: 0.86rem;
+	margin-top: 0.15rem;
+	font-size: var(--fs-sm);
+	color: var(--muted);
 }
 
 .timeline-points {
@@ -192,44 +142,63 @@
 	margin-top: 0.7rem;
 	display: grid;
 	gap: 0.45rem;
-	font-size: 0.86rem;
+	font-size: var(--fs-sm);
+	line-height: 1.6;
+	color: var(--muted);
+}
+
+.timeline-points li {
+	position: relative;
+	padding-left: 0.95rem;
+}
+
+.timeline-points li::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.68em;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: var(--line-strong);
 }
 
 .timeline-roles {
-	margin-top: 0.7rem;
+	margin-top: 0.8rem;
 	display: grid;
-	gap: 0.7rem;
+	gap: 0.9rem;
 }
 
 .timeline-role-block + .timeline-role-block {
-	padding-top: 0.55rem;
-	border-top: 1px dashed rgba(97, 169, 255, 0.28);
+	padding-top: 0.9rem;
+	border-top: 1px solid var(--line);
 }
 
 .timeline-role-heading {
-	font-size: 0.88rem;
-	font-weight: 700;
+	font-size: var(--fs-sm);
+	font-weight: 600;
 	color: var(--text);
 }
 
 .timeline-role-period {
-	font-weight: 500;
-	color: var(--text-muted);
+	font-weight: 400;
+}
+
+/* "·" between two facts; spaced with margins so the gap never collapses */
+.timeline-sep {
+	display: inline-block;
+	margin: 0 0.45em;
+	font-weight: 400;
+	color: var(--muted);
 }
 
 .timeline-role-block .timeline-points {
-	margin-top: 0.42rem;
-}
-
-.timeline-bullet {
-	margin-right: 0.4rem;
+	margin-top: 0.45rem;
 }
 
 .timeline-tech {
-	margin-top: 0.7rem;
-	font-size: 0.78rem;
-	color: var(--accent-dim);
-	line-height: 1.45;
+	margin-top: 0.8rem;
+	line-height: 1.5;
 }
 
 @media (max-width: 900px) {
@@ -240,13 +209,9 @@
 
 @media (max-width: 600px) {
 	.timeline-card {
-		padding: 0.7rem;
+		padding: 0.9rem;
 		overflow-wrap: break-word;
 		word-break: break-word;
-	}
-
-	.timeline-entry {
-		padding-left: 1.5rem;
 	}
 
 	.timeline-title-row {
@@ -257,6 +222,16 @@
 
 	.timeline-period-inline {
 		white-space: normal;
+	}
+
+	/* the role's dates go on their own line instead of wrapping mid-phrase */
+	.timeline-role-period {
+		display: block;
+		margin-top: 0.1rem;
+	}
+
+	.timeline-role-sep {
+		display: none;
 	}
 
 	.resume-header {

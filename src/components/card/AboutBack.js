@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { PROFILE_IMAGE_PATH, BIO_PARAGRAPHS } from '../../constants';
+import ObeseTitle from '../obese/ObeseTitle';
 import './AboutBack.css';
 
 const FACTS = [
-  { num: '1.5', unit: 'yrs', label: 'experience' },
+  { num: '1.5 yrs', label: 'experience' },
   { num: '3+', label: 'hackathons' },
-  { num: '∞', label: 'curiosity' },
 ];
 
 /** Back of the card in the About pose: blob-framed photo popping off the left edge + bio. */
@@ -30,14 +30,11 @@ export default function AboutBack({ revealed = false }) {
               <span>add image at /public/images/profile.jpg</span>
             </div>
           )}
-          <div className="about-photo-border" />
         </div>
       </div>
 
       <div className="about-copy">
-        <h2 className="about-title">
-          The short version<span className="about-title-dot">.</span>
-        </h2>
+        <ObeseTitle className="about-title" text="The short version" />
 
         <div className="about-text">
           {BIO_PARAGRAPHS.map((text, i) => (
@@ -48,16 +45,13 @@ export default function AboutBack({ revealed = false }) {
           ))}
         </div>
 
-        <div className="about-stats">
+        <p className="about-facts">
           {FACTS.map((f) => (
-            <div className="about-stat" key={f.label}>
-              <span className="about-stat-num">
-                {f.num}{f.unit && <small>{f.unit}</small>}
-              </span>
-              <span className="about-stat-label">{f.label}</span>
-            </div>
+            <span className="about-fact" key={f.label}>
+              <strong>{f.num}</strong> {f.label}
+            </span>
           ))}
-        </div>
+        </p>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useRef } from 'react';
-import { NAME_TEXT, ROLES } from '../../constants';
+import { CARD_NO, NAME_TEXT, ROLES } from '../../constants';
 import { useRoleCycle } from '../../hooks/useRoleCycle';
 import ObeseName from '../obese/ObeseName';
 import '../HeroSection.css';
@@ -29,7 +29,10 @@ const HeroFront = forwardRef(function HeroFront(_props, cardRef) {
 
   return (
     <div className="hero-card" ref={cardRef}>
-      <p className="hero-bar hero-bar--top hero-eyebrow">hey, i'm</p>
+      <div className="hero-bar hero-bar--top">
+        <p className="hero-eyebrow">hey, i'm</p>
+        <span className="card-no">{CARD_NO}</span>
+      </div>
 
       <div className="hero-name-panel" ref={panelRef}>
         <h1 ref={nameRef} className="hero-name hero-name-interactive" aria-label={NAME_TEXT}>
@@ -38,6 +41,10 @@ const HeroFront = forwardRef(function HeroFront(_props, cardRef) {
       </div>
 
       <div className="hero-bottom">
+        <p className="flip-hint" aria-hidden="true">
+          <span className="hint-fine">↻ click to flip</span>
+          <span className="hint-touch">↻ tap to flip</span>
+        </p>
         <p className="hero-bottom-fill">
           <span className="hero-am">am a</span>
         </p>

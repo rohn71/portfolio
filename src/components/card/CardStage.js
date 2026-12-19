@@ -3,45 +3,67 @@ import HeroFront from './HeroFront';
 import AboutBack from './AboutBack';
 import SkillsBack from './SkillsBack';
 import ResumeBack from './ResumeBack';
+import ConnectBack from './ConnectBack';
+import ConnectPanel from './ConnectPanel';
 import { gsap, ScrollTrigger } from '../../lib/smoothScroll';
+import { printFingerprint } from '../../lib/fingerprint';
+import { CARD_NO } from '../../constants';
 import './CardStage.css';
 
 /*
  * One card that lives above the page and changes pose per section.
  *
  * Layers (outer → inner):
- *   .card-pose    position, size, zoom, pitch tilt
+ *   .card-pose    position, size, zoom, pitch tilt, turn on the screen (z)
  *   .card-tilt    small lean toward the cursor (hero only)
  *   .card-flipper the flip
  *   .card-face    front (hero) or back (section content)
  *
- * Every transition is scrubbed by scroll position, in three stages:
- *   1. FLIP     the card turns over in place (content swaps when it's edge-on)
- *   2. MORPH    it moves/zooms/tilts into the next section's pose
- *   3. REVEAL   once it has settled, that section's content comes in
- * Scrolling back up plays the same stages in reverse.
+ * Every transition is scrubbed by scroll position, stage by stage; scrolling
+ * back up plays the same stages in reverse. Content swaps while the card is
+ * edge-on, and each section's content comes in once the card has settled.
  *
- *   hero ──flip sideways──▶ about ──flip top-over──▶ skills ──flip top-over──▶ resume
+ *   hero ─ flip sideways, glide right ─▶ about
+ *        ─ flip top-over while turning a quarter (lands portrait),
+ *          glide to the centre and zoom in, then tilt back ─▶ skills
+ *        ─ full 360° turn end over end, then lie flat and grow ─▶ resume
+ *        ─ zoom out, flip, quarter turn (lands landscape),
+ *          zoom out further, slide down ─▶ connect
+ *
+ * Quarter turns: a card turned 90° would show its content sideways, so at the
+ * edge-on moment of the flip the card swaps to the same box with width and
+ * height exchanged (and its turn offset by 90°). Edge-on, the two look identical.
  *
  * Resume is taller than the screen: once it has settled, further scrolling
- * slides the whole card up until its bottom edge is in view.
+ * slides the whole card up until its bottom edge is in view. Connect's stages
+ * start after that, so their scroll positions move with the resume's height.
  */
 
 // scroll positions, in viewport heights from the top of the page
 export const TIMELINE = {
   // hero → about
   flipStart: 0.04,
-  flipEnd: 0.3,
-  morphEnd: 0.75, // About settled (nav "About" scrolls here)
+  flipEnd: 0.24,
+  morphEnd: 0.58,   // About settled (nav "About" scrolls here)
   // about → skills
-  flip2Start: 1.25,
-  flip2End: 1.5,
-  morph2End: 1.95, // Skills settled (nav "Skills" scrolls here)
+  flip2Start: 1.3,  // flip top-over + quarter turn
+  flip2End: 1.46,
+  morph2End: 1.64,  // to the centre, zoomed in
+  tilt2End: 1.8,    // tilted back: Skills settled (nav "Skills" scrolls here)
   // skills → resume
-  flip3Start: 2.45,
-  flip3End: 2.7,
-  morph3End: 3.1, // Resume settled, card top in view (nav "Resume" scrolls here)
+  flip3Start: 2.5,  // full 360° turn
+  flip3End: 2.74,
+  morph3End: 2.98,  // flat and full size: Resume settled (nav "Resume" scrolls here)
+  // resume → connect, counted from the end of the resume (+ its travel)
+  connectDelay: 0.3, // pause on the end of the resume
+  shrink: 0.14,      // zoom out a bit
+  flip4: 0.17,       // flip (sideways)
+  turn: 0.14,        // quarter turn: portrait → landscape
+  shrink2: 0.1,      // zoom out further
+  slide: 0.17,       // down to the bottom of the screen
 };
+
+const CONNECT_PEEK = 108; // how much of the footer card shows at the bottom
 
 const RESUME_TOP = 100;   // card top under the nav
 const RESUME_BOTTOM = 56; // gap under the card once scrolled to its end
@@ -54,23 +76,29 @@ function writeLean(tilt, lean, k) {
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
+
+const REDUCE = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix = (a, b, t) => {
   const out = {};
   for (const k of Object.keys(a)) out[k] = lerp(a[k], b[k], t);
   return out;
 };
 
-// ── poses: x, y = top-left on screen; rx = tilt back (deg); bleed = px off the right edge ──
+// ── poses ──
+// x, y = top-left of the card's box; w, h = its size; z = turn on the screen (deg);
+// rx = tilt back (deg); bleed = px off the right edge; glow = 0 warm … 1 cool
+const base = { rx: 0, z: 0, scale: 1, bleed: 0, glow: 1 };
+
 function heroPose(W, H, size) {
   const w = size.w || Math.min(W - 32, 760);
   const h = size.h || 520;
   const below = 120; // room for the line + buttons under the card
-  return { x: (W - w) / 2, y: Math.max(100, (H - h - below) / 2 + 30), w, h, rx: 0, scale: 1, bleed: 0 };
+  return { ...base, x: (W - w) / 2, y: Math.max(100, (H - h - below) / 2 + 30), w, h, glow: 0 };
 }
 
 function aboutPose(W, H) {
   if (W <= 900) {
-    return { x: 12, y: 150, w: W - 24, h: H - 170, rx: 0, scale: 1, bleed: 0 };
+    return { ...base, x: 12, y: 150, w: W - 24, h: H - 170 };
   }
   const scale = 1.04; // "a little zoomed in"
   const w = Math.min(1180, W * 0.72);
@@ -79,17 +107,35 @@ function aboutPose(W, H) {
   const y = Math.max(104, (H - h) / 2 + 30);
   // part of the card runs off the right edge; keep the copy inside the screen
   const bleed = Math.max(0, x + w * (1 + (scale - 1) / 2) - W);
-  return { x, y, w, h, rx: 0, scale, bleed };
+  return { ...base, x, y, w, h, scale, bleed };
 }
 
-// laid back like a pitch: far edge near the nav, near edge running off the bottom
-function skillsPose(W, H) {
+// the About card shrunk around its own centre (it gets smaller as it flips and turns,
+// so the glide to the centre after it reads as a zoom in)
+function shrunk(p, k) {
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  return { ...p, x: cx - (p.w * k) / 2, y: cy - (p.h * k) / 2, w: p.w * k, h: p.h * k, scale: 1, bleed: 0 };
+}
+
+// the same card turned a quarter: width and height exchanged around the same centre
+function quarter(p, z) {
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  return { ...p, x: cx - p.h / 2, y: cy - p.w / 2, w: p.h, h: p.w, z, bleed: 0 };
+}
+
+// portrait, centred and zoomed in; then laid back like a pitch
+function skillsFlatPose(W, H) {
   if (W <= 900) {
     const w = W - 24;
-    return { x: 12, y: 120, w, h: H * 0.95, rx: 22, scale: 1, bleed: 0 };
+    return { ...base, x: 12, y: 110, w, h: Math.min(H * 0.92, w * 1.6) };
   }
-  const w = Math.min(1000, W * 0.62);
-  return { x: (W - w) / 2, y: 130, w, h: Math.min(900, H * 0.95), rx: 32, scale: 1, bleed: 0 };
+  const h = Math.min(H * 1.06, 980);
+  const w = Math.min(h * 0.72, W * 0.6);
+  return { ...base, x: (W - w) / 2, y: 104, w, h };
+}
+
+function skillsPose(W, H) {
+  return { ...skillsFlatPose(W, H), rx: W <= 900 ? 18 : 24 };
 }
 
 // flat and tall: as tall as the resume itself, running off the bottom of the screen
@@ -99,7 +145,7 @@ function resumeWidth(W) {
 
 function resumePose(W, H, contentH) {
   const w = resumeWidth(W);
-  return { x: (W - w) / 2, y: RESUME_TOP, w, h: contentH || H * 1.6, rx: 0, scale: 1, bleed: 0 };
+  return { ...base, x: (W - w) / 2, y: RESUME_TOP, w, h: contentH || H * 1.6 };
 }
 
 // how far the card slides up to bring its bottom edge into view
@@ -107,7 +153,23 @@ function resumeTravel(H, contentH) {
   return Math.max(0, contentH + RESUME_TOP + RESUME_BOTTOM - H);
 }
 
-export default function CardStage({ active, onNavigate }) {
+// resume → connect: a portrait card mid-screen (zoomed out a bit), which flips,
+// turns landscape, zooms out further and parks at the bottom with its top strip showing
+function connectPoses(W, H) {
+  const pw = W <= 900 ? W - 48 : Math.min(H * 0.84, 820) * 0.66;
+  const ph = W <= 900 ? Math.min(H * 0.8, pw * 1.5) : Math.min(H * 0.84, 820);
+  const small = { ...base, x: (W - pw) / 2, y: (H - ph) / 2, w: pw, h: ph };
+  const turned = quarter(small, -90); // landscape box, still showing portrait
+  const k = Math.min(0.85, (W - 24) / turned.w); // zoomed out further
+  const w = turned.w * k, h = turned.h * k;
+  const center = { ...base, x: (W - w) / 2, y: (H - h) / 2, w, h, glow: 0 };
+  return { small, turned, center, bottom: { ...center, y: H - CONNECT_PEEK } };
+}
+
+// a full turn shown with one face: past edge-on, the back is drawn mirrored back
+const fold = (a) => (a <= 90 ? a : a <= 270 ? a - 180 : a - 360);
+
+export default function CardStage({ onNavigate }) {
   const heroRef = useRef(null);
   const poseRef = useRef(null);
   const tiltRef = useRef(null);
@@ -121,99 +183,137 @@ export default function CardStage({ active, onNavigate }) {
   const [face, setFace] = useState('hero');
   const [revealed, setRevealed] = useState(''); // which section's content is showing
   const [heroLine, setHeroLine] = useState({ x: 0, y: 0, w: 0, shown: true });
+  const [print, setPrint] = useState(null); // the fingerprint printed on the card back
+  const glowRef = useRef(null);
+  const dealRef = useRef({ v: REDUCE ? 1 : 0 });              // the card being dealt in on load
+  const [dealt, setDealt] = useState(REDUCE);
 
-  // sections past Resume aren't on the card yet: it slides away for those
-  const away = !['hero', 'about', 'skills', 'resume'].includes(active);
-  const awayRef = useRef(away);
-  awayRef.current = away;
-
-  const renderRef = useRef(() => {});
+  // print the card back once (seeded, so it's the same print on every visit)
+  useEffect(() => {
+    let url = null, alive = true;
+    printFingerprint(1400).then((u) => {
+      if (alive) { url = u; setPrint(u); } else if (u) URL.revokeObjectURL(u);
+    });
+    return () => { alive = false; if (url) URL.revokeObjectURL(url); };
+  }, []);
 
   // ── drive the card from the scroll position (GSAP ScrollTrigger, scrubbed) ──
   useEffect(() => {
     const pose = poseRef.current, flipper = flipRef.current;
     if (!pose || !flipper) return undefined;
     // 0 → 1 each, eased by the timeline
-    const progress = { flip: 0, morph: 0, flip2: 0, morph2: 0, flip3: 0, morph3: 0 };
-    let settleT = 0;
-    let lastAway = awayRef.current;
+    const progress = {
+      flip: 0, morph: 0, flip2: 0, morph2: 0, tilt2: 0, flip3: 0, morph3: 0,
+      shrink: 0, flip4: 0, turn: 0, shrink2: 0, slide: 0,
+    };
+    const deal = dealRef.current;
 
     const render = () => {
       const W = window.innerWidth, H = window.innerHeight;
       const hero = heroPose(W, H, sizeRef.current);
       const about = aboutPose(W, H);
+      const aboutSmall = shrunk(about, W <= 900 ? 0.8 : 0.6);
+      const aboutTurned = quarter(aboutSmall, 0);
+      const skillsFlat = skillsFlatPose(W, H);
       const skills = skillsPose(W, H);
       const resume = resumePose(W, H, resumeHRef.current);
-
-      // ── flips: the face shown switches when the card is edge-on ──
-      let shown;
-      if (progress.flip3 > 0) {
-        // skills → resume: top edge goes over again
-        const a = progress.flip3 * 180;
-        shown = a > 90 ? 'resume' : 'skills';
-        flipper.style.transform = `rotateX(${a > 90 ? a - 180 : a}deg)`;
-      } else if (progress.flip2 > 0) {
-        // about → skills: top edge goes over (rotate around the horizontal axis)
-        const a = progress.flip2 * 180;
-        shown = a > 90 ? 'skills' : 'about';
-        flipper.style.transform = `rotateX(${a > 90 ? a - 180 : a}deg)`;
-      } else {
-        // hero → about: sideways (rotate around the vertical axis)
-        const a = progress.flip * 180;
-        shown = a > 90 ? 'about' : 'hero';
-        flipper.style.transform = `rotateY(${a > 90 ? 180 - a : -a}deg)`;
-      }
-
-      // ── morphs: blend poses ──
-      const p = progress.morph3 > 0
-        ? mix(skills, resume, progress.morph3)
-        : progress.morph2 > 0
-          ? mix(about, skills, progress.morph2)
-          : mix(hero, about, progress.morph);
+      const connect = connectPoses(W, H);
+      const travel = resumeTravel(H, resumeHRef.current);
+      const g = progress;
 
       // resume: past its settle point, scrolling slides the card up
-      const travel = resumeTravel(H, resumeHRef.current);
-      const read = Math.max(0, Math.min(travel, window.scrollY - TIMELINE.morph3End * H)) * progress.morph3;
+      const read = Math.max(0, Math.min(travel, window.scrollY - TIMELINE.morph3End * H)) * g.morph3;
+      const resumeRead = { ...resume, y: resume.y - read };
 
-      // later sections: the card slides up and out
-      const isAway = awayRef.current;
-      const y = isAway ? -p.h - 200 : p.y - read;
+      // the stage furthest along wins; each sets the pose, the flip and the face shown
+      let p, flip = 'none', shown;
+      if (g.slide > 0) {
+        p = mix(connect.center, connect.bottom, g.slide); shown = 'connect';
+      } else if (g.shrink2 > 0) {
+        p = mix({ ...connect.turned, z: 0 }, connect.center, g.shrink2); shown = 'connect';
+      } else if (g.turn > 0) {
+        // landscape box, turned upright
+        p = { ...connect.turned, z: -90 + 90 * g.turn }; shown = 'connect';
+      } else if (g.flip4 > 0) {
+        // flips sideways; edge-on, it swaps to the landscape box (still turned portrait)
+        const a = g.flip4 * 180;
+        if (a <= 90) { p = connect.small; flip = `rotateY(${-a}deg)`; shown = 'resume'; }
+        else { p = connect.turned; flip = `rotateX(${a - 180}deg)`; shown = 'connect'; }
+      } else if (g.shrink > 0) {
+        p = mix(resumeRead, connect.small, g.shrink); shown = 'resume';
+      } else if (g.morph3 > 0) {
+        p = mix(skills, resumeRead, g.morph3); shown = 'resume';
+      } else if (g.flip3 > 0) {
+        // a full turn end over end, in place
+        const a = g.flip3 * 360;
+        p = skills; flip = `rotateX(${fold(a)}deg)`; shown = a > 90 ? 'resume' : 'skills';
+      } else if (g.tilt2 > 0) {
+        p = mix(skillsFlat, skills, g.tilt2); shown = 'skills';
+      } else if (g.morph2 > 0) {
+        p = mix(aboutTurned, skillsFlat, g.morph2); shown = 'skills';
+      } else if (g.flip2 > 0) {
+        // top-over flip while turning a quarter (and shrinking a little);
+        // edge-on, it swaps to the portrait box
+        const a = g.flip2 * 180, turn = g.flip2 * 90;
+        const L = mix(about, aboutSmall, g.flip2);
+        if (a <= 90) { p = { ...L, z: turn }; flip = `rotateX(${a}deg)`; shown = 'about'; }
+        else { p = quarter(L, turn - 90); flip = `rotateY(${a - 180}deg)`; shown = 'skills'; }
+      } else {
+        // hero → about: sideways (rotate around the vertical axis), then glide
+        const a = g.flip * 180;
+        p = mix(hero, about, g.morph);
+        flip = `rotateY(${a > 90 ? 180 - a : -a}deg)`;
+        shown = a > 90 ? 'about' : 'hero';
+      }
+      flipper.style.transform = flip;
+
       pose.style.width = `${p.w}px`;
       pose.style.height = `${p.h}px`;
-      pose.style.opacity = isAway ? '0' : '1';
-      pose.style.transform = `translate3d(${p.x}px, ${y}px, 0) rotateX(${p.rx}deg) scale(${p.scale})`;
       pose.style.setProperty('--card-h', `${p.h}px`);
       pose.style.setProperty('--card-rx', p.rx.toFixed(2));
       pose.style.setProperty('--bleed', `${p.bleed}px`);
-      pose.classList.toggle('is-away', isAway);
 
-      tiltKRef.current = isAway ? 0 : 1 - progress.flip;
+      // dealt in on load: rises from below the screen, tipped back and turned, and settles
+      // (tilt and zoom pivot on the card's top centre; the turn on its centre)
+      const off = 1 - deal.v;
+      pose.style.transform =
+        `translate3d(${p.x + p.w / 2}px, ${p.y + off * H * 0.85}px, 0) ` +
+        `rotateX(${p.rx + off * 38}deg) rotateZ(${off * -10}deg) scale(${p.scale}) ` +
+        `translate3d(0, ${p.h / 2}px, 0) rotateZ(${p.z}deg) translate3d(${-p.w / 2}px, ${-p.h / 2}px, 0)`;
+
+      // the light under the card follows it, centred on the part that's on screen
+      const glow = glowRef.current;
+      if (glow) {
+        const size = Math.max(p.w, p.h * 0.7, 520) * 1.55;
+        const top = Math.max(p.y, 0), bottom = Math.min(p.y + p.h, H);
+        const cy = (bottom > top ? (top + bottom) / 2 : p.y + p.h / 2) + 40 + off * H * 0.85;
+        glow.style.width = glow.style.height = `${size}px`;
+        glow.style.transform = `translate3d(${p.x + p.w / 2 - size / 2}px, ${cy - size / 2}px, 0)`;
+        glow.style.setProperty('--glow-mix', `${Math.round(p.glow * 100)}%`);
+        glow.style.opacity = deal.v.toFixed(3);
+      }
+      pose.style.setProperty('--card-h', `${p.h}px`);
+      pose.style.setProperty('--card-rx', p.rx.toFixed(2));
+      pose.style.setProperty('--bleed', `${p.bleed}px`);
+
+      tiltKRef.current = 1 - progress.flip;
       if (tiltRef.current) writeLean(tiltRef.current, leanRef.current, tiltKRef.current);
       setFace(shown);
 
       // ── reveal once the card has settled in a pose ──
       let reveal = '';
-      if (!isAway) {
-        if (progress.morph3 >= 0.995) reveal = 'resume';
-        else if (progress.morph2 >= 0.995 && progress.flip3 === 0) reveal = 'skills';
-        else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
-      }
+      if (progress.slide >= 0.995) reveal = 'connect';
+      else if (progress.shrink > 0) reveal = ''; // resume fades out before the card shrinks
+      else if (progress.morph3 >= 0.995) reveal = 'resume';
+      else if (progress.tilt2 >= 0.995 && progress.flip3 === 0) reveal = 'skills';
+      else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
       setRevealed(reveal);
 
-      const line = { x: hero.x, y: hero.y + hero.h + 26, w: hero.w, shown: progress.flip < 0.02 && !isAway };
+      const line = { x: hero.x, y: hero.y + hero.h + 26, w: hero.w, shown: progress.flip < 0.02 };
       setHeroLine((old) => (
         old.x === line.x && old.y === line.y && old.w === line.w && old.shown === line.shown ? old : line
       ));
-
-      // ease in and out of the "away" pose instead of snapping
-      if (isAway !== lastAway) {
-        lastAway = isAway;
-        pose.classList.add('is-settling');
-        clearTimeout(settleT);
-        settleT = setTimeout(() => pose.classList.remove('is-settling'), 900);
-      }
     };
-    renderRef.current = render;
 
     // timeline time is measured in viewport heights of scroll, so the stage
     // boundaries in TIMELINE line up with the page; scrub smooths the motion
@@ -223,17 +323,40 @@ export default function CardStage({ active, onNavigate }) {
       scrollTrigger: {
         start: 0,
         end: () => window.innerHeight * T.morph3End,
-        scrub: 0.4,
+        scrub: 0.3,
         invalidateOnRefresh: true,
       },
     });
-    const ease = 'power2.inOut';
+    // reduced motion: no flying card, each stage cuts straight to its result
+    const ease = REDUCE ? 'steps(1)' : 'power2.inOut';
     tl.to(progress, { flip: 1, duration: T.flipEnd - T.flipStart, ease }, T.flipStart)
       .to(progress, { morph: 1, duration: T.morphEnd - T.flipEnd, ease }, T.flipEnd)
       .to(progress, { flip2: 1, duration: T.flip2End - T.flip2Start, ease }, T.flip2Start)
       .to(progress, { morph2: 1, duration: T.morph2End - T.flip2End, ease }, T.flip2End)
+      .to(progress, { tilt2: 1, duration: T.tilt2End - T.morph2End, ease }, T.morph2End)
       .to(progress, { flip3: 1, duration: T.flip3End - T.flip3Start, ease }, T.flip3Start)
       .to(progress, { morph3: 1, duration: T.morph3End - T.flip3End, ease }, T.flip3End);
+
+    // resume → connect has its own trigger: it starts after the resume's travel,
+    // which depends on the resume's measured height
+    const connectStart = () =>
+      window.innerHeight * (T.morph3End + T.connectDelay) + resumeTravel(window.innerHeight, resumeHRef.current);
+    const tl2 = gsap.timeline({
+      onUpdate: render,
+      scrollTrigger: {
+        start: connectStart,
+        end: () => connectStart() + window.innerHeight * (T.shrink + T.flip4 + T.turn + T.shrink2 + T.slide),
+        scrub: 0.3,
+        invalidateOnRefresh: true,
+      },
+    });
+    let at = 0;
+    const stage = (key, ease2 = ease) => { tl2.to(progress, { [key]: 1, duration: T[key], ease: ease2 }, at); at += T[key]; };
+    stage('shrink');
+    stage('flip4');
+    stage('turn');
+    stage('shrink2');
+    stage('slide', REDUCE ? 'steps(1)' : 'power3.out');
 
     // resume height → card height, and the extra page length the card needs
     // to slide its whole length past the screen (read by the Resume spacer)
@@ -256,36 +379,57 @@ export default function CardStage({ active, onNavigate }) {
     const onScroll = () => render();
 
     render();
+
+    // deal the card in, then let the name and buttons appear
+    let dealTween = null;
+    if (!REDUCE) {
+      dealTween = gsap.to(deal, {
+        v: 1, duration: 1.15, delay: 0.2, ease: 'power3.out',
+        onUpdate: render, onComplete: () => setDealt(true),
+      });
+    }
+
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onScroll, { passive: true });
-    const ro = new ResizeObserver(() => {
-      const el = heroRef.current;
-      if (el) sizeRef.current = { w: el.offsetWidth, h: el.offsetHeight };
-      render();
-      ScrollTrigger.refresh();
-    });
+    // layout work from a ResizeObserver runs on the next frame: doing it inside
+    // the callback resizes observed elements again ("ResizeObserver loop" error)
+    let roRaf = 0;
+    const relayout = () => {
+      if (roRaf) return;
+      roRaf = requestAnimationFrame(() => {
+        roRaf = 0;
+        const el = heroRef.current;
+        if (el) sizeRef.current = { w: el.offsetWidth, h: el.offsetHeight };
+        measureResume();
+        render();
+        ScrollTrigger.refresh();
+      });
+    };
+    const ro = new ResizeObserver(relayout);
     if (heroRef.current) ro.observe(heroRef.current);
-    const roResume = new ResizeObserver(() => {
-      measureResume();
-      render();
-      ScrollTrigger.refresh();
-    });
+    const roResume = new ResizeObserver(relayout);
     if (measureRef.current) roResume.observe(measureRef.current);
     return () => {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(roRaf);
       roResume.disconnect();
       ro.disconnect();
-      clearTimeout(settleT);
       tl.scrollTrigger?.kill();
       tl.kill();
+      tl2.scrollTrigger?.kill();
+      tl2.kill();
+      dealTween?.kill();
     };
   }, []);
 
-  // card leaves / comes back when the section changes
-  useEffect(() => {
-    renderRef.current();
-  }, [away]);
+  // ── hero only: click (or Enter/Space) on the card scrolls on to About,
+  //    so the card flips over exactly as it does when you scroll ──
+  const onHero = face === 'hero';
+  const goAbout = () => { if (dealt) onNavigate('about'); };
+  const onCardKey = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goAbout(); }
+  };
 
   // ── lean toward the cursor; also feeds the foil highlight on the front ──
   useEffect(() => {
@@ -309,21 +453,40 @@ export default function CardStage({ active, onNavigate }) {
   }, []);
 
   return (
-    <div className="card-stage">
-      <div className="card-pose" ref={poseRef}>
+    <div
+      className={`card-stage${dealt ? ' is-dealt' : ''}`}
+      style={print ? { '--card-print': `url(${print})` } : undefined}
+    >
+      <div className="card-glow" ref={glowRef} aria-hidden="true" />
+      <div
+        className={`card-pose${onHero ? ' is-flippable' : ''}`}
+        ref={poseRef}
+        onClick={onHero ? goAbout : undefined}
+        onKeyDown={onHero ? onCardKey : undefined}
+        role={onHero ? 'button' : undefined}
+        tabIndex={onHero ? 0 : undefined}
+        aria-label={onHero ? 'Flip the card over to About' : undefined}
+      >
         <div className="card-tilt" ref={tiltRef}>
           <div className="card-flipper" ref={flipRef}>
             <div className={`card-face card-face--front${face === 'hero' ? ' is-shown' : ''}`}>
               <HeroFront ref={heroRef} />
             </div>
-            <div className={`card-face card-face--back${face !== 'hero' ? ' is-shown' : ''}`}>
+            <div
+              className={`card-face card-face--back card-face--${face}${face !== 'hero' ? ' is-shown' : ''}`}
+              data-card-no={CARD_NO}
+            >
               {face === 'about' && <AboutBack revealed={revealed === 'about'} />}
               {face === 'skills' && <SkillsBack revealed={revealed === 'skills'} />}
               {face === 'resume' && <ResumeBack revealed={revealed === 'resume'} />}
+              {face === 'connect' && <ConnectBack revealed={revealed === 'connect'} />}
             </div>
           </div>
         </div>
       </div>
+
+      {/* connect: page content above the parked card */}
+      <ConnectPanel shown={revealed === 'connect'} />
 
       {/* invisible copy of the resume at card width, to measure its height */}
       {/* (minus the back face's 1px border on each side, so lines wrap exactly as on the card) */}
@@ -333,7 +496,7 @@ export default function CardStage({ active, onNavigate }) {
 
       {/* hero-only: line + buttons under the card */}
       <div
-        className={`hero-extras${heroLine.shown ? ' is-shown' : ''}`}
+        className={`hero-extras${heroLine.shown && dealt ? ' is-shown' : ''}`}
         style={{ left: heroLine.x, top: heroLine.y, width: heroLine.w }}
       >
         <p className="hero-sub">
@@ -341,11 +504,11 @@ export default function CardStage({ active, onNavigate }) {
           <span className="hero-company">Ping Identity</span>
         </p>
         <div className="hero-ctas">
-          <a href="#about" className="hero-btn hero-btn--primary" onClick={(e) => { e.preventDefault(); onNavigate('about'); }}>
-            learn more
+          <a href="#about" className="btn btn--primary" onClick={(e) => { e.preventDefault(); onNavigate('about'); }}>
+            About me
           </a>
-          <a href="#connect" className="hero-btn hero-btn--outline" onClick={(e) => { e.preventDefault(); onNavigate('connect'); }}>
-            get in touch ↗
+          <a href="#connect" className="btn" onClick={(e) => { e.preventDefault(); onNavigate('connect'); }}>
+            Get in touch
           </a>
         </div>
       </div>

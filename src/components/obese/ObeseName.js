@@ -29,9 +29,9 @@ function progression(o, total) {
 const DEPTH = 14;
 const DX = 3;
 const DY = 4;
-const NEAR = [217, 168, 30];
-const FAR = [96, 66, 6];
-const shade = (t) => `rgb(${NEAR.map((v, k) => Math.round(v + (FAR[k] - v) * t)).join(',')})`;
+// depth colour runs from --name-ex-near to --name-ex-far (theme tokens)
+const shade = (t) =>
+  `color-mix(in srgb, var(--name-ex-far) ${Math.round(t * 100)}%, var(--name-ex-near))`;
 
 const GRID = spec.grids['uniform-grid'];
 const cache = new Map();

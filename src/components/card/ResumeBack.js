@@ -5,6 +5,7 @@ import {
   PROJECT_TIMELINE,
   TYPE_META,
 } from '../../constants';
+import ObeseTitle from '../obese/ObeseTitle';
 import './ResumeBack.css';
 
 function TimelineCard({ item, meta, org, hideTypeTag = false }) {
@@ -12,14 +13,12 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
 
   return (
     <div className="timeline-entry">
-      <div className="timeline-node" style={{ borderColor: meta.accent }}>
-        <div className="timeline-node-inner" style={{ background: meta.accent }} />
-      </div>
+      <div className="timeline-node" />
 
-      <article className="timeline-card neu-card">
+      <article className="timeline-card">
         <div className={`timeline-card-head ${hideTypeTag ? 'no-type-tag' : ''}`}>
           {!hideTypeTag && (
-            <span className="timeline-type-tag" style={{ borderColor: meta.accent, color: meta.accent }}>
+            <span className="timeline-type-tag">
               {meta.label}
             </span>
           )}
@@ -38,7 +37,7 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
         {org && (
           <p className="timeline-org">
             {org}
-            {item.location && <span className="timeline-location"> · {item.location}</span>}
+            {item.location && <><span className="timeline-sep" aria-hidden="true">·</span><span className="timeline-location">{item.location}</span></>}
           </p>
         )}
 
@@ -48,13 +47,17 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
               <div key={`${roleItem.role}-${idx}`} className="timeline-role-block">
                 <p className="timeline-role-heading">
                   {roleItem.role}
-                  {roleItem.period && <span className="timeline-role-period"> · {roleItem.period}</span>}
+                  {roleItem.period && (
+                    <>
+                      <span className="timeline-sep timeline-role-sep" aria-hidden="true">·</span>
+                      <span className="timeline-role-period">{roleItem.period}</span>
+                    </>
+                  )}
                 </p>
                 <ul className="timeline-points">
                   {roleItem.points.map((pt, i) => (
                     <li key={i}>
-                      <span className="timeline-bullet" style={{ color: meta.accent }}>▸</span>
-                      {pt}
+                                            {pt}
                     </li>
                   ))}
                 </ul>
@@ -67,14 +70,13 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
           <ul className="timeline-points">
             {item.points.map((pt, i) => (
               <li key={i}>
-                <span className="timeline-bullet" style={{ color: meta.accent }}>▸</span>
-                {pt}
+                                {pt}
               </li>
             ))}
           </ul>
         )}
 
-        {item.techStack && <p className="timeline-tech">Tech stack: {item.techStack}</p>}
+        {item.techStack && <p className="timeline-tech">{item.techStack}</p>}
       </article>
     </div>
   );
@@ -92,15 +94,13 @@ export default function ResumeBack({ revealed = false }) {
   return (
     <div className={`resume-back${revealed ? ' is-revealed' : ''}`}>
       <div className="resume-header">
-        <h2 className="resume-heading">
-          The Journey<span className="accent-dot">.</span>
-        </h2>
+        <ObeseTitle className="resume-heading" text="The journey" />
         <a
           href="/Rohhun_Laiju_Resume.pdf"
-          className="resume-download-btn"
+          className="btn btn--primary"
           download="Rohhun_Laiju_Resume.pdf"
         >
-          download cv <span className="btn-arrow" aria-hidden="true">↓&#xFE0E;</span>
+          Download CV <span aria-hidden="true">↓&#xFE0E;</span>
         </a>
       </div>
 

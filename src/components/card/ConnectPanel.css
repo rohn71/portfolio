@@ -1,0 +1,166 @@
+/* ── page content above the card ── */
+.connect-panel {
+	position: absolute;
+	left: 50%;
+	/* centred in the space between the nav and the parked footer card */
+	top: 92px;
+	bottom: 108px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	width: min(1140px, calc(100vw - 48px));
+	translate: -50% 24px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+.connect-panel.is-shown {
+	translate: -50% 0;
+	opacity: 1;
+	pointer-events: auto;
+	transition: opacity 0.5s ease 0.1s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.connect-heading {
+	--gh: clamp(2rem, 3.8vw, 3.2rem);
+}
+
+.connect-sub {
+	margin-top: 1.2rem;
+	color: var(--muted);
+	font-size: var(--fs-lg);
+	max-width: 46ch;
+}
+
+.connect-handles {
+	margin-top: 1.8rem;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.7rem;
+}
+
+.handle-card {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	padding: 1rem 1.1rem;
+	border-radius: var(--r-md);
+	border: 1px solid var(--line);
+	background: rgb(237 241 247 / 0.03);
+	color: var(--text);
+	text-decoration: none;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.handle-card:hover {
+	border-color: var(--line-strong);
+	background: rgb(237 241 247 / 0.06);
+}
+
+.handle-icon {
+	display: grid;
+	color: var(--muted);
+	font-size: 1.15rem;
+	transition: color 0.2s ease;
+}
+
+.handle-card:hover .handle-icon {
+	color: var(--accent);
+}
+
+.handle-info {
+	display: grid;
+	min-width: 0;
+}
+
+.handle-platform {
+	font-size: var(--fs-xs);
+	color: var(--muted);
+}
+
+.handle-name {
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.handle-arrow {
+	margin-left: auto;
+	color: var(--muted);
+	transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.handle-card:hover .handle-arrow {
+	color: var(--text);
+	transform: translate(2px, -2px);
+}
+
+.connect-email-bar {
+	margin-top: 1.1rem;
+}
+
+/* ── the card's footer strip (the only part of the card on screen) ── */
+.connect-back {
+	padding: 2.1rem 2rem 0;
+}
+
+.connect-footer {
+	color: var(--muted);
+	font-size: var(--fs-xs);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem;
+	align-items: center;
+	text-align: center;
+	opacity: 0;
+	transition: opacity 0.25s ease;
+}
+
+.connect-back.is-revealed .connect-footer {
+	opacity: 1;
+	transition: opacity 0.5s ease 0.15s;
+}
+
+.connect-footer a {
+	color: inherit;
+	border-bottom: 1px solid var(--line-strong);
+	text-decoration: none;
+}
+
+.connect-footer a:hover {
+	color: var(--text);
+}
+
+.connect-footer-dot {
+	color: var(--line-strong);
+}
+
+@media (max-width: 800px) {
+	/* the footer wraps to three lines: start it higher so all of it shows */
+	.connect-back {
+		padding-top: 1.2rem;
+	}
+
+	.connect-footer {
+		gap: 0.15rem 0.5rem;
+	}
+
+	.connect-handles {
+		grid-template-columns: 1fr;
+		gap: 0.6rem;
+	}
+
+	.handle-card {
+		padding: 0.75rem 0.9rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.connect-panel,
+	.connect-panel.is-shown,
+	.connect-footer {
+		transition: none;
+	}
+}

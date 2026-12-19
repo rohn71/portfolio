@@ -24,7 +24,14 @@ export default function Navbar({ active, onNavigate }) {
       if (!item) { setShift(0); return; }
       // positions inside the track, so the current shift doesn't matter
       const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-      setShift(track.offsetWidth / 2 - itemCenter);
+      const want = track.offsetWidth / 2 - itemCenter;
+      // keep the whole pill on screen: on narrow screens the end items can't
+      // reach the exact centre without pushing the pill off the edge
+      const navW = track.parentElement.offsetWidth;
+      const restLeft = (navW - track.offsetWidth) / 2;
+      const min = 8 - restLeft;
+      const max = navW - 8 - restLeft - track.offsetWidth;
+      setShift(min > max ? 0 : Math.max(min, Math.min(max, want)));
     };
     // re-measure once the bubble has finished growing
     measure();
@@ -41,7 +48,9 @@ export default function Navbar({ active, onNavigate }) {
   return (
     <nav className="pill-nav" aria-label="Sections">
       <a href="#hero" className="pill-home" onClick={(e) => go(e, 'hero')} aria-label="Back to top">
-        <img src="/images/logo.png" alt="" className="pill-home-img" />
+        {/* the logo PNG (in public/) is a stencil painted in the theme's logo colour;
+            the path is passed as a variable so the CSS bundler leaves it alone */}
+        <span className="pill-home-img" style={{ '--logo-src': 'url(/images/logo.png)' }} aria-hidden="true" />
       </a>
 
       <div className="pill-track" ref={trackRef} style={{ transform: `translateX(${shift}px)` }}>

@@ -28,6 +28,9 @@ export const ROLES = [
 
 export const NAME_TEXT        = 'ROHHUN LAIJU';
 
+// printed on the card like a collectible's number (71, as in github.com/rohn71)
+export const CARD_NO          = `No. 071 · ${new Date().getFullYear()}`;
+
 // ─── About ────────────────────────────────────────────────────────────────────
 
 export const PROFILE_IMAGE_PATH = '/images/profile.jpg';
@@ -146,11 +149,11 @@ export const EDUCATION = {
 };
 
 export const TYPE_META = {
-  work:       { label: 'experience', accent: '#f2c94c' },
-  internship: { label: 'experience', accent: '#f2c94c' },
-  project:    { label: 'project',    accent: '#61a9ff' },
-  hackathon:  { label: 'hackathon',  accent: '#56b68f' },
-  education:  { label: 'education',  accent: '#ffb36b' },
+  work:       { label: 'Experience' },
+  internship: { label: 'Experience' },
+  project:    { label: 'Project' },
+  hackathon:  { label: 'Hackathon' },
+  education:  { label: 'Education' },
 };
 
 // ─── Connect ──────────────────────────────────────────────────────────────────
