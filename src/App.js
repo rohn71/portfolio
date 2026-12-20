@@ -27,9 +27,9 @@ function App() {
             past the section top (the point where the card has settled) */}
         <section id="hero" className="card-spacer" aria-hidden="true" />
         <section id="about" className="card-spacer card-spacer--about" data-nav-at="-0.38" aria-hidden="true" />
-        <section id="skills" className="card-spacer" data-nav-at="-0.17" aria-hidden="true" />
-        <section id="resume" className="card-spacer card-spacer--resume" data-nav-at="0" aria-hidden="true" />
-        <section id="connect" className="card-spacer card-spacer--connect" data-nav-at="0.06" aria-hidden="true" />
+        <section id="skills" className="card-spacer" data-nav-at="-0.22" aria-hidden="true" />
+        <section id="resume" className="card-spacer card-spacer--resume" data-nav-at="-0.06" aria-hidden="true" />
+        <section id="connect" className="card-spacer card-spacer--connect" data-nav-at="0.1" aria-hidden="true" />
       </main>
     </div>
   );

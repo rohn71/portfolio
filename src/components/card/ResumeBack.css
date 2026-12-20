@@ -244,18 +244,19 @@
    the two columns fade up in turn ── */
 .resume-back > * {
 	opacity: 0;
-	translate: 0 18px;
-	transition: opacity 0.2s ease, translate 0.2s ease;
+	translate: 0 var(--reveal-y);
+	transition: opacity var(--reveal-out) ease, translate var(--reveal-out) ease;
 }
+
+.resume-back > :nth-child(2) { --i: 1; }
+.resume-back > :nth-child(3) { --i: 2; }
 
 .resume-back.is-revealed > * {
 	opacity: 1;
-	translate: 0 0;
-	transition: opacity 0.45s ease, translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.resume-back.is-revealed > :nth-child(2) {
-	transition-delay: 0.15s;
+	translate: none;
+	transition:
+		opacity var(--reveal-in) ease calc(var(--reveal-delay) + var(--i, 0) * var(--reveal-step)),
+		translate var(--reveal-rise) var(--reveal-ease) calc(var(--reveal-delay) + var(--i, 0) * var(--reveal-step));
 }
 
 @media (prefers-reduced-motion: reduce) {

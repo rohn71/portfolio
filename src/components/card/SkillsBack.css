@@ -161,29 +161,37 @@
 .skills-head,
 .skill-group-name {
 	opacity: 0;
-	translate: 0 12px;
-	transition: opacity 0.2s ease, translate 0.2s ease;
+	translate: 0 var(--reveal-y);
+	transition: opacity var(--reveal-out) ease, translate var(--reveal-out) ease;
 }
 
+/* the pills rise up off the card instead of sliding up it */
 .skill-list > li {
 	opacity: 0;
 	translate: 0 0 -24px;
-	transition: opacity 0.2s ease, translate 0.2s ease;
+	transition: opacity var(--reveal-out) ease, translate var(--reveal-out) ease;
 }
 
 .skills-back.is-revealed .skills-head,
 .skills-back.is-revealed .skill-group-name {
 	opacity: 1;
-	translate: 0 0;
-	transition: opacity 0.4s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	translate: none;
+	transition:
+		opacity var(--reveal-in) ease var(--d),
+		translate var(--reveal-rise) var(--reveal-ease) var(--d);
 }
 
+.skills-back.is-revealed .skills-head { --d: var(--reveal-delay); }
+.skills-back.is-revealed .skill-group-name { --d: calc(var(--reveal-delay) + var(--reveal-step)); }
+
 .skills-back.is-revealed .skill-list > li {
+	--d: calc(var(--reveal-delay) + 2 * var(--reveal-step) + var(--i) * 35ms);
 	opacity: 1;
-	translate: 0 0 0;
+	/* none, not 0 0 0: on the tilted card, Chrome won't send clicks to anything still carrying a translate */
+	translate: none;
 	transition:
-		opacity 0.35s ease calc(0.15s + var(--i) * 35ms),
-		translate 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s + var(--i) * 35ms);
+		opacity var(--reveal-in) ease var(--d),
+		translate var(--reveal-rise) var(--reveal-ease) var(--d);
 }
 
 /* phones: smaller pills so more fit per row; the title clears the card number */

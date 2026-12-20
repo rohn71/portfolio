@@ -39,28 +39,30 @@ import './CardStage.css';
  * start after that, so their scroll positions move with the resume's height.
  */
 
-// scroll positions, in viewport heights from the top of the page
+// Every transition takes the same scroll and moves as one gesture: one ease in, one ease
+// out, its steps running on into each other. Each section then holds still for the same
+// scroll before the next transition starts. All values in viewport heights of scroll.
+const LENGTH = 0.56; // one transition
+const HOLD = 0.6;    // a section at rest (Resume: after it has scrolled its whole length)
+const FIRST = 0.04;  // hero → about starts as soon as the page moves
+
+// each transition's steps, in order, as shares of it
+const STEPS = {
+  about: [['flip', 0.4], ['morph', 0.6]],                                   // flip sideways, glide
+  skills: [['flip2', 0.34], ['morph2', 0.33], ['tilt2', 0.33]],             // flip + quarter turn, centre, tilt
+  resume: [['flip3', 0.5], ['morph3', 0.5]],                                // full turn, lie flat
+  connect: [['shrink', 0.2], ['flip4', 0.24], ['turn', 0.2], ['shrink2', 0.14], ['slide', 0.22]],
+};
+
 export const TIMELINE = {
-  // hero → about
-  flipStart: 0.04,
-  flipEnd: 0.24,
-  morphEnd: 0.58,   // About settled (nav "About" scrolls here)
-  // about → skills
-  flip2Start: 1.3,  // flip top-over + quarter turn
-  flip2End: 1.46,
-  morph2End: 1.64,  // to the centre, zoomed in
-  tilt2End: 1.8,    // tilted back: Skills settled (nav "Skills" scrolls here)
-  // skills → resume
-  flip3Start: 2.5,  // full 360° turn
-  flip3End: 2.74,
-  morph3End: 2.98,  // flat and full size: Resume settled (nav "Resume" scrolls here)
-  // resume → connect, counted from the end of the resume (+ its travel)
-  connectDelay: 0.3, // pause on the end of the resume
-  shrink: 0.14,      // zoom out a bit
-  flip4: 0.17,       // flip (sideways)
-  turn: 0.14,        // quarter turn: portrait → landscape
-  shrink2: 0.1,      // zoom out further
-  slide: 0.17,       // down to the bottom of the screen
+  aboutStart: FIRST,
+  aboutEnd: FIRST + LENGTH,                      // About settled
+  skillsStart: FIRST + LENGTH + HOLD,
+  skillsEnd: FIRST + 2 * LENGTH + HOLD,          // Skills settled
+  resumeStart: FIRST + 2 * LENGTH + 2 * HOLD,
+  resumeEnd: FIRST + 3 * LENGTH + 2 * HOLD,      // Resume settled; then it scrolls its length
+  connectDelay: HOLD,                            // after the resume's end, before Connect
+  connectLength: LENGTH,
 };
 
 const CONNECT_PEEK = 108; // how much of the footer card shows at the bottom
@@ -223,7 +225,7 @@ export default function CardStage({ onNavigate }) {
       const g = progress;
 
       // resume: past its settle point, scrolling slides the card up
-      const read = Math.max(0, Math.min(travel, window.scrollY - TIMELINE.morph3End * H)) * g.morph3;
+      const read = Math.max(0, Math.min(travel, window.scrollY - TIMELINE.resumeEnd * H)) * g.morph3;
       const resumeRead = { ...resume, y: resume.y - read };
 
       // the stage furthest along wins; each sets the pose, the flip and the face shown
@@ -313,48 +315,50 @@ export default function CardStage({ onNavigate }) {
       ));
     };
 
-    // timeline time is measured in viewport heights of scroll, so the stage
-    // boundaries in TIMELINE line up with the page; scrub smooths the motion
+    // timeline time is measured in viewport heights of scroll, so the transitions line
+    // up with the page; scrub smooths the motion. Each transition is one tween of a
+    // driver (0 → 1, eased once), split into its steps, which run at an even pace.
     const T = TIMELINE;
+    const drive = { about: 0, skills: 0, resume: 0, connect: 0 };
+    const split = () => {
+      for (const [key, steps] of Object.entries(STEPS)) {
+        let from = 0;
+        for (const [step, share] of steps) {
+          progress[step] = Math.min(1, Math.max(0, (drive[key] - from) / share));
+          from += share;
+        }
+      }
+      render();
+    };
+    // reduced motion: no flying card, each transition cuts straight to its result
+    const ease = REDUCE ? 'steps(1)' : 'power2.inOut';
     const tl = gsap.timeline({
-      onUpdate: render,
+      onUpdate: split,
       scrollTrigger: {
         start: 0,
-        end: () => window.innerHeight * T.morph3End,
+        end: () => window.innerHeight * T.resumeEnd,
         scrub: 0.3,
         invalidateOnRefresh: true,
       },
     });
-    // reduced motion: no flying card, each stage cuts straight to its result
-    const ease = REDUCE ? 'steps(1)' : 'power2.inOut';
-    tl.to(progress, { flip: 1, duration: T.flipEnd - T.flipStart, ease }, T.flipStart)
-      .to(progress, { morph: 1, duration: T.morphEnd - T.flipEnd, ease }, T.flipEnd)
-      .to(progress, { flip2: 1, duration: T.flip2End - T.flip2Start, ease }, T.flip2Start)
-      .to(progress, { morph2: 1, duration: T.morph2End - T.flip2End, ease }, T.flip2End)
-      .to(progress, { tilt2: 1, duration: T.tilt2End - T.morph2End, ease }, T.morph2End)
-      .to(progress, { flip3: 1, duration: T.flip3End - T.flip3Start, ease }, T.flip3Start)
-      .to(progress, { morph3: 1, duration: T.morph3End - T.flip3End, ease }, T.flip3End);
+    tl.to(drive, { about: 1, duration: LENGTH, ease }, T.aboutStart)
+      .to(drive, { skills: 1, duration: LENGTH, ease }, T.skillsStart)
+      .to(drive, { resume: 1, duration: LENGTH, ease }, T.resumeStart);
 
     // resume → connect has its own trigger: it starts after the resume's travel,
     // which depends on the resume's measured height
     const connectStart = () =>
-      window.innerHeight * (T.morph3End + T.connectDelay) + resumeTravel(window.innerHeight, resumeHRef.current);
+      window.innerHeight * (T.resumeEnd + T.connectDelay) + resumeTravel(window.innerHeight, resumeHRef.current);
     const tl2 = gsap.timeline({
-      onUpdate: render,
+      onUpdate: split,
       scrollTrigger: {
         start: connectStart,
-        end: () => connectStart() + window.innerHeight * (T.shrink + T.flip4 + T.turn + T.shrink2 + T.slide),
+        end: () => connectStart() + window.innerHeight * T.connectLength,
         scrub: 0.3,
         invalidateOnRefresh: true,
       },
     });
-    let at = 0;
-    const stage = (key, ease2 = ease) => { tl2.to(progress, { [key]: 1, duration: T[key], ease: ease2 }, at); at += T[key]; };
-    stage('shrink');
-    stage('flip4');
-    stage('turn');
-    stage('shrink2');
-    stage('slide', REDUCE ? 'steps(1)' : 'power3.out');
+    tl2.to(drive, { connect: 1, duration: LENGTH, ease }, 0);
 
     // resume height → card height, and the extra page length the card needs
     // to slide its whole length past the screen (read by the Resume spacer)

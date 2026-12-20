@@ -64,6 +64,16 @@
   --fs-lg:   1.125rem;
   --fs-h3:   1.125rem;
   --fs-h2:   clamp(1.9rem, 3.2vw, 2.6rem);
+
+  /* how every section's content arrives once the card settles, and leaves when it moves:
+     the same rise, timing and stagger everywhere */
+  --reveal-y:     16px;                             /* rises this far */
+  --reveal-in:    0.45s;                            /* fade in */
+  --reveal-rise:  0.55s;                            /* rise */
+  --reveal-ease:  cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-delay: 0.1s;                             /* after the card settles */
+  --reveal-step:  0.08s;                            /* between pieces */
+  --reveal-out:   0.2s;                             /* fade out as the card starts moving */
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

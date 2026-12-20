@@ -9,17 +9,20 @@
 	flex-direction: column;
 	justify-content: center;
 	width: min(1140px, calc(100% - 48px));
-	translate: -50% 24px;
+	translate: -50% var(--reveal-y);
 	opacity: 0;
 	pointer-events: none;
-	transition: opacity 0.25s ease, translate 0.25s ease;
+	transition: opacity var(--reveal-out) ease, translate var(--reveal-out) ease;
 }
 
+/* the shared reveal rhythm (tokens in App.css): the panel first, the footer on the card next */
 .connect-panel.is-shown {
 	translate: -50% 0;
 	opacity: 1;
 	pointer-events: auto;
-	transition: opacity 0.5s ease 0.1s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+	transition:
+		opacity var(--reveal-in) ease var(--reveal-delay),
+		translate var(--reveal-rise) var(--reveal-ease) var(--reveal-delay);
 }
 
 .connect-heading {
@@ -92,15 +95,65 @@
 }
 
 .handle-arrow {
+	position: relative;
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
 	margin-left: auto;
+	border-radius: 50%;
+	border: 1px solid var(--line-strong);
 	color: var(--muted);
-	transition: transform 0.2s ease, color 0.2s ease;
+	overflow: hidden;
+	transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+/* the second arrow waits down-left, out of the circle */
+.handle-arrow-track {
+	position: relative;
+	width: 1rem;
+	height: 1rem;
+}
+
+.handle-arrow-track svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	stroke-width: 2.25;
+	transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.handle-arrow-track svg:last-child {
+	transform: translate(-150%, 150%);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.handle-card:hover .handle-arrow {
-		color: var(--text);
-		transform: translate(2px, -2px);
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+	}
+
+	.handle-card:hover .handle-arrow-track svg:first-child {
+		transform: translate(150%, -150%);
+	}
+
+	.handle-card:hover .handle-arrow-track svg:last-child {
+		transform: translate(0, 0);
+	}
+}
+
+.handle-card:focus-visible .handle-arrow {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.handle-arrow-track svg {
+		transition: none;
 	}
 }
 
@@ -123,12 +176,12 @@
 	align-items: center;
 	text-align: center;
 	opacity: 0;
-	transition: opacity 0.25s ease;
+	transition: opacity var(--reveal-out) ease;
 }
 
 .connect-back.is-revealed .connect-footer {
 	opacity: 1;
-	transition: opacity 0.5s ease 0.15s;
+	transition: opacity var(--reveal-in) ease calc(var(--reveal-delay) + var(--reveal-step));
 }
 
 .connect-footer a {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { FiArrowUpRight } from 'react-icons/fi';
 import { HANDLES } from '../../constants';
 import { copyToClipboard } from '../../utils';
 import ObeseTitle from '../obese/ObeseTitle';
@@ -48,7 +49,13 @@ export default function ConnectPanel({ shown = false }) {
               <span className="handle-platform">{h.platform}</span>
               <span className="handle-name">{h.handle}</span>
             </div>
-            <span className="handle-arrow" aria-hidden="true">↗&#xFE0E;</span>
+            {/* two arrows on a track: on hover the first leaves up-right and the second comes in behind it */}
+            <span className="handle-arrow" aria-hidden="true">
+              <span className="handle-arrow-track">
+                <FiArrowUpRight />
+                <FiArrowUpRight />
+              </span>
+            </span>
           </a>
         ))}
       </div>

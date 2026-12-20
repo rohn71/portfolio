@@ -164,16 +164,19 @@
 /* hidden only once scripting runs (index.js adds .js), then faded in after the deal */
 .js .hero-extras {
 	opacity: 0;
-	transform: translateY(16px);
-	transition: opacity 0.4s ease, transform 0.4s ease;
+	translate: 0 var(--reveal-y);
+	transition: opacity var(--reveal-out) ease, translate var(--reveal-out) ease;
 	pointer-events: none;
 }
 
+/* the shared reveal rhythm (tokens in App.css) */
 .js .hero-extras.is-shown {
 	opacity: 1;
-	transform: none;
+	translate: none;
 	pointer-events: auto;
-	transition-delay: 0.25s;
+	transition:
+		opacity var(--reveal-in) ease var(--reveal-delay),
+		translate var(--reveal-rise) var(--reveal-ease) var(--reveal-delay);
 }
 
 .hero-extras .hero-ctas {
@@ -214,5 +217,5 @@ section.card-spacer--resume {
 
 /* Connect: room for the shrink, spin and slide down (the last section) */
 section.card-spacer--connect {
-	min-height: 110vh;
+	min-height: 115vh;
 }
