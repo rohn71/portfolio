@@ -26,8 +26,8 @@ export default function AboutBack({ revealed = false }) {
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <div className="about-photo-placeholder">
-              <span>add image at /public/images/profile.jpg</span>
+            <div className="about-photo-placeholder" role="img" aria-label="Rohhun Laiju">
+              <span aria-hidden="true">RL</span>
             </div>
           )}
         </div>

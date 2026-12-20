@@ -1,3 +1,5 @@
+/* Hallmark · dismissed 10b · the active bubble growing (font-size + padding) is the nav's signature; four links, 0.35s, only on section change */
+/* Hallmark · dismissed F24 · the track's hairline is its edge on light themes, the shadow its lift off the card; both are needed */
 .pill-nav {
 	position: fixed;
 	top: 0;
@@ -41,7 +43,7 @@
 	border: 1px solid var(--line);
 	-webkit-backdrop-filter: blur(10px);
 	backdrop-filter: blur(10px);
-	box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+	box-shadow: 0 8px 24px var(--shadow-soft);
 	pointer-events: auto;
 	transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -78,7 +80,7 @@
 	/* a little lift, like the card */
 	box-shadow:
 		inset 0 0 0 1px var(--line),
-		0 10px 22px rgb(0 0 0 / 0.35);
+		0 10px 22px var(--shadow-lift);
 }
 
 @media (max-width: 700px) {

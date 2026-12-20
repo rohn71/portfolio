@@ -8,7 +8,7 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	width: min(1140px, calc(100vw - 48px));
+	width: min(1140px, calc(100% - 48px));
 	translate: -50% 24px;
 	opacity: 0;
 	pointer-events: none;
@@ -47,15 +47,21 @@
 	padding: 1rem 1.1rem;
 	border-radius: var(--r-md);
 	border: 1px solid var(--line);
-	background: rgb(237 241 247 / 0.03);
+	background: var(--tint-1);
 	color: var(--text);
 	text-decoration: none;
-	transition: border-color 0.2s ease, background-color 0.2s ease;
+	transition: border-color 0.2s ease, background-color 0.2s ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.handle-card:hover {
-	border-color: var(--line-strong);
-	background: rgb(237 241 247 / 0.06);
+.handle-card:active {
+	transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.handle-card:hover {
+		border-color: var(--line-strong);
+		background: var(--tint-2);
+	}
 }
 
 .handle-icon {
@@ -91,9 +97,11 @@
 	transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.handle-card:hover .handle-arrow {
-	color: var(--text);
-	transform: translate(2px, -2px);
+@media (hover: hover) and (pointer: fine) {
+	.handle-card:hover .handle-arrow {
+		color: var(--text);
+		transform: translate(2px, -2px);
+	}
 }
 
 .connect-email-bar {

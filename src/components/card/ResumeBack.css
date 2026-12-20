@@ -81,7 +81,7 @@
 .timeline-card {
 	padding: 1.1rem 1.2rem 1.2rem;
 	border-radius: var(--r-md);
-	background: rgb(237 241 247 / 0.03);
+	background: var(--tint-1);
 	border: 1px solid var(--line);
 }
 

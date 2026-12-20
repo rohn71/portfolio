@@ -6,7 +6,7 @@ import ResumeBack from './ResumeBack';
 import ConnectBack from './ConnectBack';
 import ConnectPanel from './ConnectPanel';
 import { gsap, ScrollTrigger } from '../../lib/smoothScroll';
-import { printFingerprint } from '../../lib/fingerprint';
+import { printHalftone } from '../../lib/halftone';
 import { CARD_NO } from '../../constants';
 import './CardStage.css';
 
@@ -92,7 +92,7 @@ const base = { rx: 0, z: 0, scale: 1, bleed: 0, glow: 1 };
 function heroPose(W, H, size) {
   const w = size.w || Math.min(W - 32, 760);
   const h = size.h || 520;
-  const below = 120; // room for the line + buttons under the card
+  const below = 84; // room for the buttons under the card
   return { ...base, x: (W - w) / 2, y: Math.max(100, (H - h - below) / 2 + 30), w, h, glow: 0 };
 }
 
@@ -134,6 +134,7 @@ function skillsFlatPose(W, H) {
   return { ...base, x: (W - w) / 2, y: 104, w, h };
 }
 
+// the settled Skills pose: tilted back (the pills stand up off it, see SkillsBack.css)
 function skillsPose(W, H) {
   return { ...skillsFlatPose(W, H), rx: W <= 900 ? 18 : 24 };
 }
@@ -183,15 +184,15 @@ export default function CardStage({ onNavigate }) {
   const [face, setFace] = useState('hero');
   const [revealed, setRevealed] = useState(''); // which section's content is showing
   const [heroLine, setHeroLine] = useState({ x: 0, y: 0, w: 0, shown: true });
-  const [print, setPrint] = useState(null); // the fingerprint printed on the card back
+  const [print, setPrint] = useState(null); // the halftone printed on the card stock
   const glowRef = useRef(null);
   const dealRef = useRef({ v: REDUCE ? 1 : 0 });              // the card being dealt in on load
   const [dealt, setDealt] = useState(REDUCE);
 
-  // print the card back once (seeded, so it's the same print on every visit)
+  // print the card stock once (seeded, so it's the same print on every visit)
   useEffect(() => {
     let url = null, alive = true;
-    printFingerprint(1400).then((u) => {
+    printHalftone(1400).then((u) => {
       if (alive) { url = u; setPrint(u); } else if (u) URL.revokeObjectURL(u);
     });
     return () => { alive = false; if (url) URL.revokeObjectURL(url); };
@@ -292,9 +293,6 @@ export default function CardStage({ onNavigate }) {
         glow.style.setProperty('--glow-mix', `${Math.round(p.glow * 100)}%`);
         glow.style.opacity = deal.v.toFixed(3);
       }
-      pose.style.setProperty('--card-h', `${p.h}px`);
-      pose.style.setProperty('--card-rx', p.rx.toFixed(2));
-      pose.style.setProperty('--bleed', `${p.bleed}px`);
 
       tiltKRef.current = 1 - progress.flip;
       if (tiltRef.current) writeLean(tiltRef.current, leanRef.current, tiltKRef.current);
@@ -309,7 +307,7 @@ export default function CardStage({ onNavigate }) {
       else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
       setRevealed(reveal);
 
-      const line = { x: hero.x, y: hero.y + hero.h + 26, w: hero.w, shown: progress.flip < 0.02 };
+      const line = { x: hero.x, y: hero.y + hero.h + 24, w: hero.w, shown: progress.flip < 0.02 };
       setHeroLine((old) => (
         old.x === line.x && old.y === line.y && old.w === line.w && old.shown === line.shown ? old : line
       ));
@@ -498,11 +496,9 @@ export default function CardStage({ onNavigate }) {
       <div
         className={`hero-extras${heroLine.shown && dealt ? ' is-shown' : ''}`}
         style={{ left: heroLine.x, top: heroLine.y, width: heroLine.w }}
+        aria-hidden={!(heroLine.shown && dealt)}
+        inert={heroLine.shown && dealt ? undefined : ''}
       >
-        <p className="hero-sub">
-          building things for the web — currently at{' '}
-          <span className="hero-company">Ping Identity</span>
-        </p>
         <div className="hero-ctas">
           <a href="#about" className="btn btn--primary" onClick={(e) => { e.preventDefault(); onNavigate('about'); }}>
             About me

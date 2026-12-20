@@ -26,6 +26,7 @@
 
 /* ── pose: where the card sits for the current section ── */
 .card-pose {
+	color: var(--text);   /* card text, independent of the page around it */
 	position: absolute;
 	left: 0;
 	top: 0;
@@ -98,8 +99,8 @@
 	top: 0;
 }
 
-/* the back: plain card stock in the frame's navy, with a faint generative
-   fingerprint (src/lib/fingerprint.js) placed per section */
+/* the back: plain card stock in the frame's navy, with a faint halftone dot
+   screen (src/lib/halftone.js) placed per section */
 .card-face--back {
 	border-radius: var(--r-lg);
 	background-color: var(--surface);
@@ -108,7 +109,7 @@
 	background-size: 1100px 1100px;
 	background-position: center;
 	border: 1px solid var(--line);
-	box-shadow: 0 30px 60px rgb(0 0 0 / 0.45);
+	box-shadow: 0 30px 60px var(--shadow-card);
 }
 
 /* the card number, printed in the top corner of every back
@@ -133,10 +134,8 @@
 	}
 }
 
-/* the footer card's top strip already carries the footer line, and the
-   Skills lineup fills its card right up to the corners */
-.card-face--back.card-face--connect::after,
-.card-face--back.card-face--skills::after {
+/* the footer card's top strip already carries the footer line */
+.card-face--back.card-face--connect::after {
 	content: none;
 }
 
@@ -160,13 +159,17 @@
 /* ── hero: line + buttons under the card ── */
 .hero-extras {
 	position: absolute;
+}
+
+/* hidden only once scripting runs (index.js adds .js), then faded in after the deal */
+.js .hero-extras {
 	opacity: 0;
 	transform: translateY(16px);
 	transition: opacity 0.4s ease, transform 0.4s ease;
 	pointer-events: none;
 }
 
-.hero-extras.is-shown {
+.js .hero-extras.is-shown {
 	opacity: 1;
 	transform: none;
 	pointer-events: auto;
@@ -174,7 +177,7 @@
 }
 
 .hero-extras .hero-ctas {
-	margin-top: 1.1rem;
+	margin-top: 0;
 }
 
 /* ── page spacers: empty sections that give each card pose its scroll room ── */
@@ -201,6 +204,9 @@ section.card-spacer--resume {
 	position: absolute;
 	left: 0;
 	top: 0;
+}
+
+.js .resume-measure {
 	visibility: hidden;
 	pointer-events: none;
 	transform: translateX(-200vw);

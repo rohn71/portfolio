@@ -58,11 +58,14 @@ export default function ObeseName({ text, containerRef }) {
     const host = containerRef?.current || root;
     const paths = Array.from(root.querySelectorAll('path[data-ch]'));
     const target = { x: 0, y: 0 };
-    let qx = 0, qy = 0, pending = false, raf = 0;
+    let px = 0, py = 0, qx = 0, qy = 0, pending = false, raf = 0;
     const snap = (v, prev) => (Math.abs(v - prev) < HYST ? prev : Math.round(v * 48) / 48);
 
     const frame = () => {
       pending = false;
+      const r = host.getBoundingClientRect();
+      target.x = -clamp((px - (r.left + r.right) / 2) / (r.width / 2));
+      target.y = clamp((py - (r.top + r.bottom) / 2) / (r.height / 2));
       const nx = snap(target.x, qx), ny = snap(target.y, qy);
       if (nx === qx && ny === qy) return;
       qx = nx; qy = ny;
@@ -72,12 +75,11 @@ export default function ObeseName({ text, containerRef }) {
       for (const p of paths) p.setAttribute('d', inkD(p.dataset.ch, ux, uy, key));
     };
     const onMove = (e) => {
-      const r = host.getBoundingClientRect();
-      target.x = -clamp((e.clientX - (r.left + r.right) / 2) / (r.width / 2));
-      target.y = clamp((e.clientY - (r.top + r.bottom) / 2) / (r.height / 2));
+      px = e.clientX;
+      py = e.clientY;
       if (!pending) { pending = true; raf = requestAnimationFrame(frame); }
     };
-    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointermove', onMove, { passive: true });
     return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
   }, [containerRef]);
 

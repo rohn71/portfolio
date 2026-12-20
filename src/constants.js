@@ -21,10 +21,7 @@ import {
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
-export const ROLES = [
-  'Software Engineer',
-  'Fullstack Engineer',
-];
+export const ROLE = 'Software Engineer';
 
 export const NAME_TEXT        = 'ROHHUN LAIJU';
 

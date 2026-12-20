@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HANDLES } from '../../constants';
 import { copyToClipboard } from '../../utils';
 import ObeseTitle from '../obese/ObeseTitle';
@@ -7,11 +7,20 @@ import './ConnectPanel.css';
 /** Connect: "say hello" + handles, shown on the page above the card once it has slid down. */
 export default function ConnectPanel({ shown = false }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  const copyEmail = () => {
-    copyToClipboard(HANDLES.find((h) => h.platform === 'Email').handle);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const email = HANDLES.find((h) => h.platform === 'Email').handle;
+  const copyEmail = async () => {
+    try {
+      await copyToClipboard(email);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard blocked: open the mail app instead of pretending it worked
+      window.location.href = `mailto:${email}`;
+    }
   };
 
   return (
@@ -45,8 +54,8 @@ export default function ConnectPanel({ shown = false }) {
       </div>
 
       <div className="connect-email-bar">
-        <button className="btn" onClick={copyEmail} tabIndex={shown ? undefined : -1}>
-          {copied ? 'Copied ✓' : 'Copy email'}
+        <button type="button" className="btn" onClick={copyEmail} tabIndex={shown ? undefined : -1} aria-live="polite">
+          {copied ? 'Copied' : 'Copy email'}
         </button>
       </div>
     </div>

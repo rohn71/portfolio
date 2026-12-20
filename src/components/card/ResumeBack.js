@@ -56,9 +56,7 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
                 </p>
                 <ul className="timeline-points">
                   {roleItem.points.map((pt, i) => (
-                    <li key={i}>
-                                            {pt}
-                    </li>
+                    <li key={i}>{pt}</li>
                   ))}
                 </ul>
               </div>
@@ -69,9 +67,7 @@ function TimelineCard({ item, meta, org, hideTypeTag = false }) {
         {item.points && (
           <ul className="timeline-points">
             {item.points.map((pt, i) => (
-              <li key={i}>
-                                {pt}
-              </li>
+              <li key={i}>{pt}</li>
             ))}
           </ul>
         )}

@@ -1,3 +1,4 @@
+/* Hallmark · dismissed 20 · not a Hallmark-generated page: the design record is this token block and DESIGN.md, no stamp needed */
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
 /*
@@ -29,13 +30,26 @@
   --logo:       var(--accent);
   --nav-bg:     rgb(20 40 74 / 0.85);
   --edge:       #0d1d36;               /* the thin edge under raised tiles */
-  --window-bg:  transparent;           /* behind the name, inside the frame */
   --name-ex-near:  rgb(217 168 30);    /* the name's 3D depth, near → far */
   --name-ex-far:   rgb(96 66 6);
   --title-ex-near: rgb(104 134 182);   /* section titles' 3D depth */
   --title-ex-far:  rgb(16 30 56);
   --glow-warm:  rgb(245 200 66 / 0.13);  /* light under the card: hero, connect */
   --glow-cool:  rgb(74 140 255 / 0.17);  /* … and the sections in between */
+
+  /* elevation and tints (used by the card, tiles, nav and panels) */
+  --shadow-card:  rgb(0 0 0 / 0.45);     /* the card back */
+  --shadow-lift:  rgb(0 0 0 / 0.35);     /* raised things: photo, active nav, hovered tile */
+  --shadow-soft:  rgb(0 0 0 / 0.3);      /* resting tiles, the nav track */
+  --shadow-hero:  rgb(0 0 0 / 0.5);      /* the blurred shadow under the hero card */
+  --tint-1: color-mix(in srgb, var(--text) 3%, transparent);   /* faint fill on panels */
+  --tint-2: color-mix(in srgb, var(--text) 6%, transparent);   /* … hovered */
+  --foil-soft: rgb(255 245 225 / 0.14);  /* the hero frame's foil highlight */
+  --foil-hi:   rgb(255 250 235 / 0.42);  /* … and its bright band */
+  --keyline:     color-mix(in srgb, var(--accent) 55%, transparent);   /* the card's gold border */
+  --plate-rim:   color-mix(in srgb, var(--accent) 22%, var(--line));    /* the name plate's edge */
+  --plate-light: color-mix(in srgb, var(--text) 10%, transparent);      /* light on the plate's top edge */
+  --lighten: white;                      /* mixed into the accent for hover */
 
   --font-sans:  'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono:  'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -55,14 +69,16 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 /* smooth scrolling comes from Lenis (src/lib/smoothScroll.js) */
+/* clip, not hidden: hidden makes body a scroll container and breaks sticky/fixed children */
+html, body { overflow-x: clip; }
+
 body {
   background: var(--bg);
-  color: var(--text);
+  color: var(--page-text);   /* the page; the card sets its own (they differ on paper themes) */
   font-family: var(--font-sans);
   font-size: var(--fs-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 h1, h2, h3 {
@@ -70,6 +86,9 @@ h1, h2, h3 {
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
+
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); letter-spacing: -0.01em; }
@@ -105,11 +124,15 @@ section {
   color: var(--text);
   background: transparent;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.btn:hover {
-  border-color: var(--text);
+/* press feedback: the button visibly heard you */
+.btn:active { transform: scale(0.97); }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { border-color: var(--text); }
 }
 
 .btn--primary {
@@ -118,9 +141,11 @@ section {
   color: var(--on-accent);
 }
 
-.btn--primary:hover {
-  background: color-mix(in srgb, var(--accent), white 18%);
-  border-color: color-mix(in srgb, var(--accent), white 18%);
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover {
+    background: color-mix(in srgb, var(--accent), var(--lighten) 18%);
+    border-color: color-mix(in srgb, var(--accent), var(--lighten) 18%);
+  }
 }
 
 ::-webkit-scrollbar { width: 6px; }
@@ -219,7 +244,6 @@ section {
 
 /* … and the card on it */
 :root[data-theme="paper"] {           /* navy */
-  --window-bg: #0e1828;
   --glow-cool: rgb(20 40 74 / 0.16);
 }
 
@@ -231,7 +255,6 @@ section {
   --line: rgb(243 239 230 / 0.1);
   --line-strong: rgb(243 239 230 / 0.22);
   --edge: #0d0c0f;
-  --window-bg: #121114;
   --glow-cool: rgb(28 27 31 / 0.16);
 }
 
@@ -245,7 +268,6 @@ section {
   --accent: #eebd45;
   --on-accent: #2a0b14;
   --edge: #2a0a14;
-  --window-bg: #2b0c15;
   --title-ex-near: rgb(160 90 102);
   --title-ex-far: rgb(60 18 30);
   --glow-warm: rgb(238 189 69 / 0.3);
@@ -260,7 +282,6 @@ section {
   --line: rgb(238 244 239 / 0.1);
   --line-strong: rgb(238 244 239 / 0.22);
   --edge: #0f2219;
-  --window-bg: #10241c;
   --title-ex-near: rgb(110 150 130);
   --title-ex-far: rgb(25 55 43);
   --glow-cool: rgb(29 60 48 / 0.16);
@@ -279,9 +300,19 @@ section {
   --name-ex-near: rgb(122 46 24);
   --name-ex-far: rgb(52 16 7);
   --edge: #6e2a17;
-  --window-bg: #5c2314;
   --title-ex-near: rgb(150 70 45);
   --title-ex-far: rgb(70 25 12);
   --glow-warm: rgb(163 71 44 / 0.22);
   --glow-cool: rgb(163 71 44 / 0.18);
+}
+
+/* ── reduced motion: everything lands in its final state, no travel ──
+   (the card's scroll choreography already cuts between poses: see CardStage) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
 }
