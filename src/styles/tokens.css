@@ -17,6 +17,16 @@
   --c-error: #B3261E;
   --c-logo-bg: #17181C; /* yellow logo needs a dark tile on paper */
 
+  /* 3D materials: the objects keep their own colours in both themes */
+  --m-plastic: #ECE7DA;
+  --m-ink: #1D1E22;
+  --m-metal: #A4A29C;
+  --m-yellow: #FFD84D;
+  --m-clay: #D9602F;
+  --m-teal: #2C8A80;
+  --m-light-warm: #FFF4E0;
+  --m-light-cool: #CFE6EE;
+
   --f-sans: 'Familjen Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-mono: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 

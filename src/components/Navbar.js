@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useTheme } from '../hooks/useTheme';
+import { useThemeContext } from '../hooks/ThemeContext';
 import './Navbar.css';
 
 const LINKS = [
@@ -17,7 +17,7 @@ const Moon = () => (
 );
 
 export default function Navbar() {
-  const [theme, toggle] = useTheme();
+  const [theme, toggle] = useThemeContext();
   const [solid, setSolid] = useState(false);
   const [active, setActive] = useState('');
 

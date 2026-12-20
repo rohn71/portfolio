@@ -11,6 +11,38 @@
   will-change: transform;
 }
 
+/* ── WebGL card ─────────────────────────────────────────────── */
+.card-stage {
+  position: relative;
+  width: min(100%, 360px);
+  aspect-ratio: 54 / 85.6;
+  cursor: pointer;
+}
+/* the View is 24% larger than the card so tilted corners never clip (VIEW_PAD in CardScene) */
+.card-view { position: absolute; inset: -12%; pointer-events: none; }
+.card-stage::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -5%;
+  height: 10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c-shadow), transparent);
+  pointer-events: none;
+}
+.card-placeholder { position: absolute; inset: 0; }
+/* the interactive back fades in once the 3D card has turned over */
+.card-face.card-overlay {
+  transform: none;
+  opacity: 0;
+  visibility: hidden;
+  cursor: auto;
+  transition: opacity 180ms var(--ease-out), visibility 0s linear 180ms;
+}
+.card-face.card-overlay.is-on { opacity: 1; visibility: visible; transition: opacity 220ms var(--ease-out) 430ms, visibility 0s linear 430ms; }
+
 .card-inner {
   position: relative;
   aspect-ratio: 54 / 85.6; /* an ID card, portrait */
@@ -115,4 +147,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .card-inner { transition: none; }
+  .card-overlay, .card-overlay.is-on { transition: none; }
 }

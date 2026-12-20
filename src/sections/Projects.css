@@ -8,6 +8,26 @@
 
 .more { margin-top: var(--s-5); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
 .project { padding: var(--s-4); border-radius: var(--r-card); border: 1px solid var(--c-rule); }
+.project-stage { position: relative; aspect-ratio: 16 / 9; margin: calc(var(--s-4) * -0.5) calc(var(--s-4) * -0.5) var(--s-2); }
+.stage-view { position: absolute; inset: 0; }
+.turn-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-ctl);
+  color: var(--c-ink-2);
+  transition: transform var(--t-fast) var(--ease-out), color var(--t-ui) ease, background-color var(--t-ui) ease;
+}
+.turn-btn svg { width: 18px; height: 18px; }
+.turn-btn:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) {
+  .turn-btn:hover { color: var(--c-ink); background: var(--c-surface-2); }
+}
 .project-name { font-size: var(--fs-2); font-weight: 700; line-height: 1.25; }
 .project-text { margin-top: var(--s-1); color: var(--c-ink-2); }
 .project-stack { margin-top: var(--s-2); font-size: var(--fs-0); font-weight: 600; }

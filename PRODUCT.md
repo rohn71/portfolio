@@ -22,7 +22,7 @@ Visited from LinkedIn, GitHub, X, resumes and job applications, on desktop and p
 
 ## Capabilities and Constraints
 - Create React App (react-scripts 5), React 18, react-icons. Content lives in `src/constants.js`.
-- No WebGL or smooth-scroll library (user feedback: previous 3D version felt gimmicky).
+- three.js used sparingly (user request): the hero access card and two project thumbnails only, in one lazily loaded chunk with HTML fallbacks. No smooth-scroll library. The off-hours section stays 2D (user reverted its 3D).
 - Light and dark themes, defaulting to the system setting, with a toggle.
 - Must honor `prefers-reduced-motion` and work on phones.
 

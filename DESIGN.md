@@ -8,6 +8,12 @@ A personal desk of identity objects: warm paper and ink by day, near-black by ni
 ## Interaction thesis
 Each interaction is a real piece of Rohhun's work, with one line saying so: the access card tilts toward the cursor and flips to a decodable JWT; the bio switches between Rendered and Markdown; the AI Form Builder replays a prompt into a streamed schema and a validated form; the contact composer pre-fills an email. Motion is short and quiet: press scale 0.97, UI transitions 150–250 ms with `cubic-bezier(0.23,1,0.32,1)`, card flip 600 ms `cubic-bezier(0.77,0,0.175,1)` (rare, deliberate), one rise-and-fade reveal. Forbidden: glow, gradient text, parallax, scroll-jacking, bouncing chrome.
 
+## 3D
+One fixed, click-through WebGL canvas draws drei Views placed in the DOM; all 3D is one lazy chunk and only loads where WebGL works (else the CSS card and plain cards remain).
+- Hero card: extruded rounded card with a yellow edge. The front is painted onto a canvas texture from the same layout as the HTML card and rendered unlit (true colours), with a tilt shade and a pointer-following glare. Flip turns the card over; the interactive token panel then fades in as HTML over the back face.
+- Project thumbnails: coin stacks (GetLance) and a point cloud with flagged outliers (Fraud Detection) on a hover turntable, ±0.7 rad, 0.58 rad/s, shortest-path return, plus a turn button.
+- Material colours (`--m-*` tokens) stay the same in both themes.
+
 ## Palette (light / dark)
 | token | light | dark | use |
 |---|---|---|---|
