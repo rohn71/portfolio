@@ -86,87 +86,136 @@ const mix = (a, b, t) => {
   return out;
 };
 
+// ── the card: one physical card, one size ──
+// The card's box never changes size. Every section shows the same card zoomed
+// (scale) and turned (portrait = a quarter turn of the landscape card); nothing
+// is ever stretched, and only transforms animate. Desktop: a 7:5 trading card.
+// Phones: a taller 4:7 card, so a phone-wide card still has room for a section.
+const CARD = { w: 700, h: 500 };        // landscape box, desktop
+const CARD_PHONE = { w: 700, h: 400 };  // landscape box, phones (portrait 400 × 700)
+const isPhone = (W) => W <= 900;
+const cardBox = (W) => (isPhone(W) ? CARD_PHONE : CARD);
+const landscape = (W) => ({ w: cardBox(W).w, h: cardBox(W).h });
+const portrait = (W) => ({ w: cardBox(W).h, h: cardBox(W).w });
+
 // ── poses ──
-// x, y = top-left of the card's box; w, h = its size; z = turn on the screen (deg);
-// rx = tilt back (deg); bleed = px off the right edge; glow = 0 warm … 1 cool
+// cx = the card's centre across the screen, y = the top of the card as seen (zoomed);
+// w, h = its box (landscape or portrait, never resized); scale = the zoom;
+// z = turn on the screen (deg); rx = tilt back (deg); bleed = px of it off the right
+// edge, as seen; glow = 0 warm … 1 cool
 const base = { rx: 0, z: 0, scale: 1, bleed: 0, glow: 1 };
 
-function heroPose(W, H, size) {
-  const w = size.w || Math.min(W - 32, 760);
-  const h = size.h || 520;
+/** A pose from its box, zoom, centre and top. */
+const at = (box, scale, cx, y, extra) => ({ ...base, ...box, scale, cx, y, ...extra });
+
+/** The card as seen: its left, top, width and height on the screen (before tilt and turn). */
+const seen = (p) => ({ x: p.cx - (p.w * p.scale) / 2, y: p.y, w: p.w * p.scale, h: p.h * p.scale });
+
+function heroPose(W, H) {
   const below = 84; // room for the buttons under the card
-  return { ...base, x: (W - w) / 2, y: Math.max(100, (H - h - below) / 2 + 30), w, h, glow: 0 };
+  const box = isPhone(W) ? portrait(W) : landscape(W);
+  const scale = isPhone(W)
+    ? Math.min((W - 48) / box.w, (H - 100 - below - 24) / box.h)
+    : Math.min((W - 32) / box.w, 1.15, (H - 100 - below - 24) / box.h);
+  const h = box.h * scale;
+  return at(box, scale, W / 2, Math.max(100, (H - h - below) / 2 + 30), { glow: 0 });
 }
 
 function aboutPose(W, H) {
-  if (W <= 900) {
-    return { ...base, x: 12, y: 150, w: W - 24, h: H - 170 };
+  if (isPhone(W)) {
+    const box = portrait(W);
+    const scale = Math.min((W - 24) / box.w, (H - 170) / box.h);
+    return at(box, scale, W / 2, 150);
   }
-  const scale = 1.04; // "a little zoomed in"
-  const w = Math.min(1180, W * 0.72);
-  const h = Math.min(H - 150, 600);
+  // landscape, zoomed in, sitting right of centre with its right part off the screen
+  const box = landscape(W);
+  const scale = Math.min((W * 0.72) / box.w, (H - 150) / box.h);
+  const w = box.w * scale, h = box.h * scale;
   const x = W * 0.31;
-  const y = Math.max(104, (H - h) / 2 + 30);
-  // part of the card runs off the right edge; keep the copy inside the screen
-  const bleed = Math.max(0, x + w * (1 + (scale - 1) / 2) - W);
-  return { ...base, x, y, w, h, scale, bleed };
+  return at(box, scale, x + w / 2, Math.max(104, (H - h) / 2 + 30), { bleed: Math.max(0, x + w - W) });
 }
 
-// the About card shrunk around its own centre (it gets smaller as it flips and turns,
-// so the glide to the centre after it reads as a zoom in)
+// the same card zoomed out around its own centre (it gets smaller as it flips and
+// turns, so the glide to the centre after it reads as a zoom in)
 function shrunk(p, k) {
-  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-  return { ...p, x: cx - (p.w * k) / 2, y: cy - (p.h * k) / 2, w: p.w * k, h: p.h * k, scale: 1, bleed: 0 };
+  const cy = p.y + (p.h * p.scale) / 2;
+  return { ...p, scale: p.scale * k, y: cy - (p.h * p.scale * k) / 2, bleed: 0 };
 }
 
-// the same card turned a quarter: width and height exchanged around the same centre
+// the same card turned a quarter: box width and height exchanged around the same centre
 function quarter(p, z) {
-  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-  return { ...p, x: cx - p.h / 2, y: cy - p.w / 2, w: p.h, h: p.w, z, bleed: 0 };
+  const cy = p.y + (p.h * p.scale) / 2;
+  return { ...p, w: p.h, h: p.w, y: cy - (p.w * p.scale) / 2, z, bleed: 0 };
 }
 
 // portrait, centred and zoomed in; then laid back like a pitch
 function skillsFlatPose(W, H) {
-  if (W <= 900) {
-    const w = W - 24;
-    return { ...base, x: 12, y: 110, w, h: Math.min(H * 0.92, w * 1.6) };
-  }
-  const h = Math.min(H * 1.06, 980);
-  const w = Math.min(h * 0.72, W * 0.6);
-  return { ...base, x: (W - w) / 2, y: 104, w, h };
+  const box = portrait(W);
+  if (isPhone(W)) return at(box, Math.min((W - 24) / box.w, (H - 120) / box.h), W / 2, 110);
+  // as wide as half the screen (its long side runs off the bottom, laid back)
+  return at(box, Math.min(W * 0.5, 760) / box.w, W / 2, 104);
 }
+
+// text size on the Skills card, relative to the rest of the site (the Resume's is
+// fitted in fitResume): above 1, the text grows with the card's zoom. At 1 the lineup
+// still fits a laptop screen; at 1.12 the last row ran under the bottom edge
+const SKILLS_TEXT = 1;
 
 // the settled Skills pose: tilted back (the pills stand up off it, see SkillsBack.css)
 function skillsPose(W, H) {
-  return { ...skillsFlatPose(W, H), rx: W <= 900 ? 18 : 24 };
+  return { ...skillsFlatPose(W, H), rx: isPhone(W) ? 18 : 24 };
 }
 
-// flat and tall: as tall as the resume itself, running off the bottom of the screen
-function resumeWidth(W) {
-  return W <= 900 ? W - 24 : Math.min(1050, W * 0.77);
+// Resume, portrait, one of the site's main sections. When the resume fits on the card
+// ("pan": desktop), the card zooms in past the screen, as wide as the screen comfortably
+// allows, with the resume's text as large as still fits the whole of it on the card
+// (fitted in fitResume); scrolling pans down the card. When it can't fit ("inner": phones,
+// narrow screens), the card zooms to fit the screen and the resume scrolls inside it.
+const resumeWide = (W) => Math.min(1020, W * 0.74);
+function resumePose(W, H, fit) {
+  const box = portrait(W);
+  if (fit.mode === 'pan') return at(box, resumeWide(W) / box.w, W / 2, RESUME_TOP);
+  const wide = isPhone(W) ? W - 24 : Math.min(1050, W * 0.77);
+  return at(box, Math.min(wide / box.w, (H - 130) / box.h), W / 2, 110);
 }
 
-function resumePose(W, H, contentH) {
-  const w = resumeWidth(W);
-  return { ...base, x: (W - w) / 2, y: RESUME_TOP, w, h: contentH || H * 1.6 };
-}
-
-// how far the card slides up to bring its bottom edge into view
-function resumeTravel(H, contentH) {
-  return Math.max(0, contentH + RESUME_TOP + RESUME_BOTTOM - H);
+// how far the page scrolls through the resume: panning, the card slides up until its
+// bottom edge is in view; inside, the resume slides up inside the still card
+function resumeTravel(W, H, fit) {
+  const p = resumePose(W, H, fit);
+  if (fit.mode === 'pan') return Math.max(0, p.h * p.scale + RESUME_TOP + RESUME_BOTTOM - H);
+  return Math.max(0, (fit.h || 0) - p.h * p.scale);
 }
 
 // resume → connect: a portrait card mid-screen (zoomed out a bit), which flips,
 // turns landscape, zooms out further and parks at the bottom with its top strip showing
 function connectPoses(W, H) {
-  const pw = W <= 900 ? W - 48 : Math.min(H * 0.84, 820) * 0.66;
-  const ph = W <= 900 ? Math.min(H * 0.8, pw * 1.5) : Math.min(H * 0.84, 820);
-  const small = { ...base, x: (W - pw) / 2, y: (H - ph) / 2, w: pw, h: ph };
+  const box = portrait(W);
+  const ph = isPhone(W) ? Math.min(H * 0.8, (W - 48) * 1.5) : Math.min(H * 0.84, 820);
+  const small = at(box, Math.min(ph / box.h, isPhone(W) ? (W - 48) / box.w : Infinity), W / 2, 0);
+  small.y = (H - box.h * small.scale) / 2;
   const turned = quarter(small, -90); // landscape box, still showing portrait
-  const k = Math.min(0.85, (W - 24) / turned.w); // zoomed out further
-  const w = turned.w * k, h = turned.h * k;
-  const center = { ...base, x: (W - w) / 2, y: (H - h) / 2, w, h, glow: 0 };
+  const k = Math.min(0.85, (W - 24) / (turned.w * turned.scale)); // zoomed out further
+  const center = { ...turned, z: 0, scale: turned.scale * k, glow: 0 };
+  center.y = (H - center.h * center.scale) / 2;
   return { small, turned, center, bottom: { ...center, y: H - CONNECT_PEEK } };
+}
+
+/**
+ * Lays a face's content out at the size its section's card is seen at once settled
+ * (the box times that pose's zoom), then scales it back down into the box, so the card's
+ * own zoom brings it to that size. Written only when it changes.
+ */
+function layFace(inner, pose, bleed, text = 1) {
+  if (!inner || !pose) return;
+  // text > 1 lays the content out smaller than the card is seen, so the zoom enlarges it
+  const fz = pose.scale / text;
+  const key = `${fz.toFixed(4)}|${pose.w}|${pose.h}|${bleed.toFixed(1)}`;
+  if (inner.dataset.laid === key) return;
+  inner.dataset.laid = key;
+  inner.style.setProperty('--fz', fz.toFixed(4));
+  inner.style.setProperty('--card-h', `${(pose.h * fz).toFixed(1)}px`);
+  inner.style.setProperty('--bleed', `${bleed.toFixed(1)}px`);
 }
 
 // a full turn shown with one face: past edge-on, the back is drawn mirrored back
@@ -177,10 +226,10 @@ export default function CardStage({ onNavigate }) {
   const poseRef = useRef(null);
   const tiltRef = useRef(null);
   const flipRef = useRef(null);
-  const sizeRef = useRef({ w: 0, h: 0 });
   const measureRef = useRef(null);  // hidden copy of the resume, for its height
-  const resumeHRef = useRef(0);
-  const [resumeW, setResumeW] = useState(() => resumeWidth(window.innerWidth));
+  const fitRef = useRef({ mode: 'inner', k: 1, h: 0 }); // how the resume sits on the card
+  const frontInnerRef = useRef(null); // each face's content, laid out at its settled size
+  const backInnerRef = useRef(null);
   const tiltKRef = useRef(1);
   const leanRef = useRef({ nx: 0, ny: 0 });
   const [face, setFace] = useState('hero');
@@ -210,23 +259,36 @@ export default function CardStage({ onNavigate }) {
       shrink: 0, flip4: 0, turn: 0, shrink2: 0, slide: 0,
     };
     const deal = dealRef.current;
+    // one driver per transition (0 → 1, eased once by its tween); the steps are cut from it
+    const drive = { about: 0, skills: 0, resume: 0, connect: 0 };
 
     const render = () => {
       const W = window.innerWidth, H = window.innerHeight;
-      const hero = heroPose(W, H, sizeRef.current);
+      const hero = heroPose(W, H);
       const about = aboutPose(W, H);
-      const aboutSmall = shrunk(about, W <= 900 ? 0.8 : 0.6);
-      const aboutTurned = quarter(aboutSmall, 0);
+      const aboutSmall = shrunk(about, isPhone(W) ? 0.8 : 0.6);
+      // desktop: About is landscape and Skills portrait, so the card turns a quarter on the
+      // way; phones are portrait throughout, so it only flips
+      const turns = !isPhone(W);
+      const aboutTurned = turns ? quarter(aboutSmall, 0) : aboutSmall;
       const skillsFlat = skillsFlatPose(W, H);
       const skills = skillsPose(W, H);
-      const resume = resumePose(W, H, resumeHRef.current);
+      const fit = fitRef.current;
+      const resume = resumePose(W, H, fit);
       const connect = connectPoses(W, H);
-      const travel = resumeTravel(H, resumeHRef.current);
+      const travel = resumeTravel(W, H, fit);
+      for (const [key, steps] of Object.entries(STEPS)) {
+        let from = 0;
+        for (const [step, share] of steps) {
+          progress[step] = Math.min(1, Math.max(0, (drive[key] - from) / share));
+          from += share;
+        }
+      }
       const g = progress;
 
-      // resume: past its settle point, scrolling slides the card up
+      // resume: past its settle point, scrolling pans down the card (or, inside, the resume)
       const read = Math.max(0, Math.min(travel, window.scrollY - TIMELINE.resumeEnd * H)) * g.morph3;
-      const resumeRead = { ...resume, y: resume.y - read };
+      const resumeRead = fit.mode === 'pan' ? { ...resume, y: resume.y - read } : resume;
 
       // the stage furthest along wins; each sets the pose, the flip and the face shown
       let p, flip = 'none', shown;
@@ -257,10 +319,11 @@ export default function CardStage({ onNavigate }) {
       } else if (g.flip2 > 0) {
         // top-over flip while turning a quarter (and shrinking a little);
         // edge-on, it swaps to the portrait box
-        const a = g.flip2 * 180, turn = g.flip2 * 90;
+        const a = g.flip2 * 180, turn = turns ? g.flip2 * 90 : 0;
         const L = mix(about, aboutSmall, g.flip2);
         if (a <= 90) { p = { ...L, z: turn }; flip = `rotateX(${a}deg)`; shown = 'about'; }
-        else { p = quarter(L, turn - 90); flip = `rotateY(${a - 180}deg)`; shown = 'skills'; }
+        else if (turns) { p = quarter(L, turn - 90); flip = `rotateY(${a - 180}deg)`; shown = 'skills'; }
+        else { p = L; flip = `rotateX(${a - 180}deg)`; shown = 'skills'; }
       } else {
         // hero → about: sideways (rotate around the vertical axis), then glide
         const a = g.flip * 180;
@@ -270,28 +333,41 @@ export default function CardStage({ onNavigate }) {
       }
       flipper.style.transform = flip;
 
+      // the box only ever takes one of two sizes (landscape or portrait); all the rest is transform
       pose.style.width = `${p.w}px`;
       pose.style.height = `${p.h}px`;
       pose.style.setProperty('--card-h', `${p.h}px`);
       pose.style.setProperty('--card-rx', p.rx.toFixed(2));
-      pose.style.setProperty('--bleed', `${p.bleed}px`);
+      pose.style.setProperty('--bleed', `${(p.bleed / p.scale).toFixed(1)}px`); // in the card's own units
+
+      // each face's content is laid out at the size its section's card is seen at once
+      // settled, and zoomed with the card from there (so it reads at its normal size when
+      // the card is still, and grows and shrinks with it in between)
+      const settled = { hero, about, skills, resume, connect: connect.bottom };
+      layFace(frontInnerRef.current, hero, 0);
+      const text = shown === 'skills' && !isPhone(W) ? SKILLS_TEXT : shown === 'resume' ? fit.k || 1 : 1;
+      layFace(backInnerRef.current, settled[shown === 'hero' ? 'about' : shown], shown === 'about' ? about.bleed : 0, text);
+      if (backInnerRef.current) backInnerRef.current.dataset.scroll = fit.mode;
+      const scroller = backInnerRef.current?.firstElementChild;
+      if (scroller) scroller.style.transform = shown === 'resume' && fit.mode !== 'pan' ? `translate3d(0, ${-read}px, 0)` : '';
 
       // dealt in on load: rises from below the screen, tipped back and turned, and settles
       // (tilt and zoom pivot on the card's top centre; the turn on its centre)
       const off = 1 - deal.v;
       pose.style.transform =
-        `translate3d(${p.x + p.w / 2}px, ${p.y + off * H * 0.85}px, 0) ` +
+        `translate3d(${p.cx}px, ${p.y + off * H * 0.85}px, 0) ` +
         `rotateX(${p.rx + off * 38}deg) rotateZ(${off * -10}deg) scale(${p.scale}) ` +
         `translate3d(0, ${p.h / 2}px, 0) rotateZ(${p.z}deg) translate3d(${-p.w / 2}px, ${-p.h / 2}px, 0)`;
 
       // the light under the card follows it, centred on the part that's on screen
       const glow = glowRef.current;
       if (glow) {
-        const size = Math.max(p.w, p.h * 0.7, 520) * 1.55;
-        const top = Math.max(p.y, 0), bottom = Math.min(p.y + p.h, H);
-        const cy = (bottom > top ? (top + bottom) / 2 : p.y + p.h / 2) + 40 + off * H * 0.85;
+        const v = seen(p);
+        const size = Math.max(v.w, v.h * 0.7, 520) * 1.55;
+        const top = Math.max(v.y, 0), bottom = Math.min(v.y + v.h, H);
+        const cy = (bottom > top ? (top + bottom) / 2 : v.y + v.h / 2) + 40 + off * H * 0.85;
         glow.style.width = glow.style.height = `${size}px`;
-        glow.style.transform = `translate3d(${p.x + p.w / 2 - size / 2}px, ${cy - size / 2}px, 0)`;
+        glow.style.transform = `translate3d(${p.cx - size / 2}px, ${cy - size / 2}px, 0)`;
         glow.style.setProperty('--glow-mix', `${Math.round(p.glow * 100)}%`);
         glow.style.opacity = deal.v.toFixed(3);
       }
@@ -309,7 +385,8 @@ export default function CardStage({ onNavigate }) {
       else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
       setRevealed(reveal);
 
-      const line = { x: hero.x, y: hero.y + hero.h + 24, w: hero.w, shown: progress.flip < 0.02 };
+      const hv = seen(hero);
+      const line = { x: hv.x, y: hv.y + hv.h + 24, w: hv.w, shown: progress.flip < 0.02 };
       setHeroLine((old) => (
         old.x === line.x && old.y === line.y && old.w === line.w && old.shown === line.shown ? old : line
       ));
@@ -319,21 +396,12 @@ export default function CardStage({ onNavigate }) {
     // up with the page; scrub smooths the motion. Each transition is one tween of a
     // driver (0 → 1, eased once), split into its steps, which run at an even pace.
     const T = TIMELINE;
-    const drive = { about: 0, skills: 0, resume: 0, connect: 0 };
-    const split = () => {
-      for (const [key, steps] of Object.entries(STEPS)) {
-        let from = 0;
-        for (const [step, share] of steps) {
-          progress[step] = Math.min(1, Math.max(0, (drive[key] - from) / share));
-          from += share;
-        }
-      }
-      render();
-    };
+    // (render works the steps out from the drivers itself, every time it draws: when
+    // ScrollTrigger refreshes, it moves a timeline without firing its onUpdate)
     // reduced motion: no flying card, each transition cuts straight to its result
     const ease = REDUCE ? 'steps(1)' : 'power2.inOut';
     const tl = gsap.timeline({
-      onUpdate: split,
+      onUpdate: render,
       scrollTrigger: {
         start: 0,
         end: () => window.innerHeight * T.resumeEnd,
@@ -348,9 +416,9 @@ export default function CardStage({ onNavigate }) {
     // resume → connect has its own trigger: it starts after the resume's travel,
     // which depends on the resume's measured height
     const connectStart = () =>
-      window.innerHeight * (T.resumeEnd + T.connectDelay) + resumeTravel(window.innerHeight, resumeHRef.current);
+      window.innerHeight * (T.resumeEnd + T.connectDelay) + resumeTravel(window.innerWidth, window.innerHeight, fitRef.current);
     const tl2 = gsap.timeline({
-      onUpdate: split,
+      onUpdate: render,
       scrollTrigger: {
         start: connectStart,
         end: () => connectStart() + window.innerHeight * T.connectLength,
@@ -360,23 +428,40 @@ export default function CardStage({ onNavigate }) {
     });
     tl2.to(drive, { connect: 1, duration: LENGTH, ease }, 0);
 
-    // resume height → card height, and the extra page length the card needs
-    // to slide its whole length past the screen (read by the Resume spacer)
-    const measureResume = () => {
+    // How the resume sits on the card. Desktop: find the narrowest card (between two-column
+    // width and the widest it may be) that still holds the whole resume at the card's ratio;
+    // the card then zooms to that width ("pan"). If even the widest card can't hold it, or on
+    // phones, the card fits the screen and the resume scrolls inside it ("inner").
+    // Also sets the extra page length the Resume spacer needs.
+    const fitResume = () => {
       const el = measureRef.current;
       if (!el) return;
-      const h = el.offsetHeight + 2; // + the back face's top and bottom border
-      resumeHRef.current = h;
-      document.documentElement.style.setProperty(
-        '--resume-travel', `${resumeTravel(window.innerHeight, h)}px`,
-      );
+      const W = window.innerWidth, H = window.innerHeight;
+      const heightAt = (w) => { el.style.width = `${w}px`; return el.offsetHeight; };
+      let fit = null;
+      if (!isPhone(W)) {
+        // the widest card; then the largest text (up to 1.1×) at which the resume, laid
+        // out at the card's width over that factor, still fits the card's height
+        const box = portrait(W), ratio = box.h / box.w, w = resumeWide(W);
+        for (let k = 1.1; k >= 0.999; k -= 0.02) {
+          const lw = w / k, h = heightAt(lw);
+          if (h <= lw * ratio) { fit = { mode: 'pan', k, h }; break; }
+        }
+      }
+      if (!fit) {
+        const p = resumePose(W, H, { mode: 'inner' });
+        fit = { mode: 'inner', k: 1, h: heightAt(p.w * p.scale) };
+      }
+      const before = resumeTravel(W, H, fitRef.current);
+      fitRef.current = fit;
+      const travel = resumeTravel(W, H, fit);
+      document.documentElement.style.setProperty('--resume-travel', `${travel}px`);
+      // Connect's scroll points depend on the resume's length: work them out again
+      if (Math.abs(travel - before) > 0.5) requestAnimationFrame(() => { if (alive) { ScrollTrigger.refresh(); render(); } });
     };
-    measureResume();
+    fitResume();
 
-    const onResize = () => {
-      setResumeW(resumeWidth(window.innerWidth));
-      render();
-    };
+    const onResize = () => { fitResume(); render(); };
     // the plain scroll listener keeps the resume slide in step once the timeline has ended
     const onScroll = () => render();
 
@@ -395,25 +480,29 @@ export default function CardStage({ onNavigate }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     // layout work from a ResizeObserver runs on the next frame: doing it inside
     // the callback resizes observed elements again ("ResizeObserver loop" error)
-    let roRaf = 0;
+    let roRaf = 0, alive = true;
     const relayout = () => {
-      if (roRaf) return;
+      // (the fonts promise can resolve after this effect has been torn down)
+      if (roRaf || !alive) return;
       roRaf = requestAnimationFrame(() => {
         roRaf = 0;
-        const el = heroRef.current;
-        if (el) sizeRef.current = { w: el.offsetWidth, h: el.offsetHeight };
-        measureResume();
-        render();
+        fitResume();
         ScrollTrigger.refresh();
+        render();
       });
     };
     const ro = new ResizeObserver(relayout);
     if (heroRef.current) ro.observe(heroRef.current);
+    // the resume's height changes when the web fonts or its images arrive, so fit it
+    // again then. fitResume resizes the copy itself, but always ends on the width it
+    // chose, so the observer settles instead of looping.
     const roResume = new ResizeObserver(relayout);
     if (measureRef.current) roResume.observe(measureRef.current);
+    document.fonts?.ready.then(relayout);
     return () => {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
+      alive = false;
       cancelAnimationFrame(roRaf);
       roResume.disconnect();
       ro.disconnect();
@@ -472,16 +561,20 @@ export default function CardStage({ onNavigate }) {
         <div className="card-tilt" ref={tiltRef}>
           <div className="card-flipper" ref={flipRef}>
             <div className={`card-face card-face--front${face === 'hero' ? ' is-shown' : ''}`}>
-              <HeroFront ref={heroRef} />
+              <div className="card-face-inner" ref={frontInnerRef}>
+                <HeroFront ref={heroRef} />
+              </div>
             </div>
             <div
               className={`card-face card-face--back card-face--${face}${face !== 'hero' ? ' is-shown' : ''}`}
               data-card-no={CARD_NO}
             >
-              {face === 'about' && <AboutBack revealed={revealed === 'about'} />}
-              {face === 'skills' && <SkillsBack revealed={revealed === 'skills'} />}
-              {face === 'resume' && <ResumeBack revealed={revealed === 'resume'} />}
-              {face === 'connect' && <ConnectBack revealed={revealed === 'connect'} />}
+              <div className={`card-face-inner card-face-inner--${face}`} ref={backInnerRef}>
+                {face === 'about' && <AboutBack revealed={revealed === 'about'} />}
+                {face === 'skills' && <SkillsBack revealed={revealed === 'skills'} />}
+                {face === 'resume' && <ResumeBack revealed={revealed === 'resume'} />}
+                {face === 'connect' && <ConnectBack revealed={revealed === 'connect'} />}
+              </div>
             </div>
           </div>
         </div>
@@ -490,9 +583,8 @@ export default function CardStage({ onNavigate }) {
       {/* connect: page content above the parked card */}
       <ConnectPanel shown={revealed === 'connect'} />
 
-      {/* invisible copy of the resume at card width, to measure its height */}
-      {/* (minus the back face's 1px border on each side, so lines wrap exactly as on the card) */}
-      <div className="resume-measure" ref={measureRef} style={{ width: resumeW - 2 }} aria-hidden="true">
+      {/* invisible copy of the resume, to measure its height at a given card width (fitResume) */}
+      <div className="resume-measure" ref={measureRef} aria-hidden="true">
         <ResumeBack revealed />
       </div>
 

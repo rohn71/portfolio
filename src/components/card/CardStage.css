@@ -92,11 +92,27 @@
 	visibility: visible;
 }
 
-/* the front keeps its natural size, so the hero pose can be measured from it */
-.card-face--front {
-	inset: auto;
+/* a face's content, laid out at the size its section's card is seen at once settled
+   (--fz = that pose's zoom, set by CardStage), then scaled back into the card's box,
+   so the card's own zoom brings it to that size */
+.card-face-inner {
+	--fz: 1;
+	position: absolute;
 	left: 0;
 	top: 0;
+	width: calc(100% * var(--fz));
+	height: calc(100% * var(--fz));
+	transform: scale(calc(1 / var(--fz)));
+	transform-origin: 0 0;
+	transform-style: preserve-3d;
+}
+
+/* phones (and narrow screens): the resume is longer than the card, so it scrolls
+   inside it, fading out at the card's top and bottom edges */
+.card-face-inner--resume[data-scroll='inner'] {
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+	mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
 
 /* the back: plain card stock in the frame's navy, with a faint halftone dot
@@ -136,6 +152,12 @@
 
 /* the footer card's top strip already carries the footer line */
 .card-face--back.card-face--connect::after {
+	content: none;
+}
+
+/* Resume: the card is zoomed in far, so the number would print large over the
+   Download CV button (and, on phones, the resume scrolls under where it sits) */
+.card-face--back.card-face--resume::after {
 	content: none;
 }
 
