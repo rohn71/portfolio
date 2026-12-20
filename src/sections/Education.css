@@ -1,0 +1,5 @@
+.edu { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-4); align-items: end; }
+.edu-school { font-size: var(--fs-4); font-weight: 700; letter-spacing: -0.03em; line-height: 1; overflow-wrap: break-word; min-width: 0; }
+.edu-meta { display: grid; gap: 0.2rem; }
+.edu-meta p:not(:first-child) { color: var(--c-ink-2); }
+@media (max-width: 760px) { .edu { grid-template-columns: minmax(0, 1fr); } }

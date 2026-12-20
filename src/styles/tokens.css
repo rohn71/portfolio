@@ -1,0 +1,83 @@
+/* Tokens: every colour and font comes from here. See DESIGN.md. */
+:root {
+  color-scheme: light;
+  --c-bg: #F5F2EA;
+  --c-surface: #FFFDF7;
+  --c-surface-2: #ECE7DA;
+  --c-ink: #17181C;
+  --c-ink-2: #57585D;
+  --c-rule: #DAD4C5;
+  --c-accent: #FFD84D;
+  --c-on-accent: #17181C;
+  --c-accent-text: #7A5D00;
+  --c-clay: #B8431C;
+  --c-teal: #1B6B64;
+  --c-shadow: rgba(23, 24, 28, 0.14);
+  --c-scrim: rgba(245, 242, 234, 0.82);
+  --c-error: #B3261E;
+  --c-logo-bg: #17181C; /* yellow logo needs a dark tile on paper */
+
+  --f-sans: 'Familjen Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --fs-0: 0.875rem;
+  --fs-1: 1.0625rem;
+  --fs-2: 1.25rem;
+  --fs-3: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  --fs-4: clamp(2.2rem, 1.4rem + 3vw, 3.75rem);
+  --fs-hero: clamp(3.2rem, 1.6rem + 6.4vw, 7.5rem);
+
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2.5rem;
+  --s-5: 4rem;
+  --s-6: 7rem;
+
+  --r-card: 16px;
+  --r-ctl: 10px;
+  --r-pill: 999px;
+  --container: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-fast: 150ms;
+  --t-ui: 220ms;
+}
+
+/* dark: follows the system unless the visitor picked light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --c-bg: #111214;
+    --c-surface: #1A1B1F;
+    --c-surface-2: #24252A;
+    --c-ink: #F0EDE5;
+    --c-ink-2: #A4A29C;
+    --c-rule: #2E2F35;
+    --c-accent-text: #FFD84D;
+    --c-clay: #F0784A;
+    --c-teal: #5CC2B5;
+    --c-shadow: rgba(0, 0, 0, 0.5);
+    --c-scrim: rgba(17, 18, 20, 0.82);
+    --c-error: #FF8A80;
+    --c-logo-bg: transparent;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #111214;
+  --c-surface: #1A1B1F;
+  --c-surface-2: #24252A;
+  --c-ink: #F0EDE5;
+  --c-ink-2: #A4A29C;
+  --c-rule: #2E2F35;
+  --c-accent-text: #FFD84D;
+  --c-clay: #F0784A;
+  --c-teal: #5CC2B5;
+  --c-shadow: rgba(0, 0, 0, 0.5);
+  --c-scrim: rgba(17, 18, 20, 0.82);
+  --c-error: #FF8A80;
+  --c-logo-bg: transparent;
+}

@@ -1,0 +1,118 @@
+.card-zone {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  perspective: 1400px;
+}
+
+.card-tilt {
+  width: min(100%, 360px);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.card-inner {
+  position: relative;
+  aspect-ratio: 54 / 85.6; /* an ID card, portrait */
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--ease-io);
+}
+.card-inner.is-flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: var(--c-surface);
+  box-shadow: 0 0 0 1px var(--c-rule), 0 30px 60px -28px var(--c-shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── front ──────────────────────────────────────────────────── */
+.card-front { cursor: pointer; }
+.card-top { display: flex; align-items: center; justify-content: space-between; }
+.card-logo { width: 40px; height: 40px; padding: 4px; border-radius: 9px; background: var(--c-logo-bg); }
+.card-chip {
+  width: 44px;
+  height: 34px;
+  border-radius: 7px;
+  background:
+    linear-gradient(var(--c-on-accent), var(--c-on-accent)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--c-on-accent), var(--c-on-accent)) 0 50% / 100% 1px no-repeat,
+    var(--c-accent);
+  opacity: 0.9;
+}
+.card-photo {
+  margin-top: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--c-surface-2);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: var(--fs-3);
+  color: var(--c-ink-2);
+}
+.card-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 28%; }
+.card-name { margin-top: 16px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.card-claims { margin-top: 12px; display: grid; gap: 4px; font-size: var(--fs-0); }
+.card-claims div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.5rem; }
+.card-claims dt { color: var(--c-ink-2); }
+.card-claims dd { font-weight: 600; }
+
+/* ── back ───────────────────────────────────────────────────── */
+.card-back { transform: rotateY(180deg); gap: 16px; }
+.card-back-title { font-weight: 700; font-size: var(--fs-2); letter-spacing: -0.01em; }
+.card-token {
+  font-size: 10.5px;
+  line-height: 1.65;
+  word-break: break-all;
+  color: var(--c-ink-2);
+}
+.tok { border-radius: 3px; transition: background-color var(--t-ui) ease, color var(--t-ui) ease; }
+.tok--header { color: var(--c-clay); }
+.tok--payload { color: var(--c-accent-text); }
+.tok--signature { color: var(--c-teal); }
+.tok.is-on { background: var(--c-surface-2); }
+.tok-dot { color: var(--c-ink); font-weight: 500; }
+
+.card-seg { align-self: flex-start; }
+.card-seg button { min-height: 32px; padding: 0 0.75rem; }
+.card-decoded { min-height: 0; flex: 1 1 auto; overflow: auto; border-radius: 12px; background: var(--c-surface-2); padding: 12px 16px; }
+.card-json { font-size: 11px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.j-key { color: var(--c-ink-2); }
+.j-val--header { color: var(--c-clay); }
+.j-val--payload { color: var(--c-accent-text); }
+.card-sig { font-size: var(--fs-0); color: var(--c-ink-2); }
+
+.card-flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--c-rule);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-ui) ease;
+}
+.card-flip svg { width: 18px; height: 18px; }
+.card-flip:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .card-flip:hover { border-color: var(--c-ink); } }
+
+@media (max-width: 420px) {
+  .card-face { padding: 20px; border-radius: 18px; }
+  .card-name { font-size: 1.4rem; }
+  .card-token { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner { transition: none; }
+}

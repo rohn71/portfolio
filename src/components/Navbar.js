@@ -1,66 +1,66 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useTheme } from '../hooks/useTheme';
 import './Navbar.css';
 
-const links = [
-  { label: 'about',   href: '#about' },
-  { label: 'skills',  href: '#skills' },
-  { label: 'resume',  href: '#resume' },
-  { label: 'connect', href: '#connect' },
+const LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Work', href: '#work' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Contact', href: '#contact' },
 ];
 
+const Sun = () => (
+  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+);
+const Moon = () => (
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
+);
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  const [theme, toggle] = useTheme();
+  const [solid, setSolid] = useState(false);
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => setSolid(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    const sectionIds = links.map(l => l.href.slice(1));
-    const observers = sectionIds.map(id => {
-      const el = document.getElementById(id);
-      if (!el) return null;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
-        { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-      );
-      obs.observe(el);
-      return obs;
+    const io = new IntersectionObserver(
+      entries => entries.forEach(e => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    LINKS.forEach(l => {
+      const el = document.getElementById(l.href.slice(1));
+      if (el) io.observe(el);
     });
-    return () => observers.forEach(obs => obs?.disconnect());
+    return () => io.disconnect();
   }, []);
 
+  const next = theme === 'dark' ? 'light' : 'dark';
+
   return (
-    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
-      <a href="#hero" className="nav-logo">
-        <img src="/images/logo.png" alt="Rohhun Laiju" className="nav-logo-img" />
-      </a>
-
-      <button
-        className="nav-burger"
-        onClick={() => setMenuOpen(o => !o)}
-        aria-label="Toggle menu"
-      >
-        <span /><span /><span />
-      </button>
-
-      <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
-        {links.map(l => (
-          <li key={l.label}>
-            <a
-              href={l.href}
-              className={activeSection === l.href.slice(1) ? 'active' : ''}
-              onClick={() => setMenuOpen(false)}
-            >
-              {l.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <header className={`nav${solid ? ' nav--solid' : ''}`}>
+      <div className="nav-inner">
+        <a href="#top" className="nav-logo" aria-label="Rohhun Laiju, back to top">
+          <img src="/images/logo.png" alt="" width="36" height="36" />
+        </a>
+        <nav aria-label="Sections" className="nav-right">
+          <ul className="nav-links">
+            {LINKS.map(l => (
+              <li key={l.href}>
+                <a href={l.href} aria-current={active === l.href.slice(1) ? 'true' : undefined}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="theme-btn" onClick={toggle} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
+            {theme === 'dark' ? <Sun /> : <Moon />}
+          </button>
+        </nav>
+      </div>
+    </header>
   );
 }

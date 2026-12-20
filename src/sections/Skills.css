@@ -1,0 +1,23 @@
+.skills-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-5); align-items: start; }
+.skill-groups { display: grid; gap: var(--s-4); }
+.skill-group-name { font-size: var(--fs-0); font-weight: 600; color: var(--c-ink-2); margin-bottom: 0.6rem; }
+.skill-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--c-rule);
+  background: var(--c-surface);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-ui) ease, background-color var(--t-ui) ease, color var(--t-ui) ease;
+}
+.skill-icon { width: 18px; height: 18px; }
+.skill:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .skill:hover { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
+}
+@media (max-width: 860px) { .skills-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } }

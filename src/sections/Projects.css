@@ -1,0 +1,18 @@
+.feature { margin-top: var(--s-5); display: grid; gap: var(--s-4); }
+.feature-copy { max-width: 62ch; }
+.feature-name { font-size: var(--fs-3); font-weight: 700; letter-spacing: -0.02em; }
+.feature-award { margin-top: 0.35rem; font-weight: 600; }
+.hl-soft { background: var(--c-accent); color: var(--c-on-accent); padding: 0 0.3em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.feature-text { margin-top: var(--s-2); }
+.feature-note { margin-top: var(--s-1); color: var(--c-ink-2); font-size: var(--fs-0); }
+
+.more { margin-top: var(--s-5); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.project { padding: var(--s-4); border-radius: var(--r-card); border: 1px solid var(--c-rule); }
+.project-name { font-size: var(--fs-2); font-weight: 700; line-height: 1.25; }
+.project-text { margin-top: var(--s-1); color: var(--c-ink-2); }
+.project-stack { margin-top: var(--s-2); font-size: var(--fs-0); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .more { grid-template-columns: minmax(0, 1fr); }
+  .project { padding: var(--s-3); }
+}

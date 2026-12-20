@@ -1,0 +1,23 @@
+.hobbies {
+  list-style: none;
+  margin-top: var(--s-4);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--c-rule);
+}
+.hobby {
+  display: grid;
+  gap: 0.2rem;
+  padding: var(--s-3) var(--s-3) var(--s-3) 0;
+}
+.hobby + .hobby { padding-left: var(--s-3); border-left: 1px solid var(--c-rule); }
+.hobby-icon { width: 28px; height: 28px; margin-bottom: var(--s-1); }
+.hobby-name { font-size: var(--fs-3); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.hobby-note { color: var(--c-ink-2); font-size: var(--fs-0); }
+.hobby--new .hobby-note { color: var(--c-on-accent); background: var(--c-accent); justify-self: start; padding: 0 0.4em; border-radius: 4px; }
+
+@media (max-width: 760px) {
+  .hobbies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hobby:nth-child(3) { border-left: 0; padding-left: 0; }
+  .hobby:nth-child(n + 3) { border-top: 1px solid var(--c-rule); }
+}

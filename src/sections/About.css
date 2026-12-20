@@ -1,0 +1,42 @@
+/* Hallmark · custom direction "Issued to Rohhun" · genre: editorial · hero: split · nav: edge-aligned · footer: credit line · full stamp in App.css */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+.about-seg { margin-top: var(--s-3); }
+
+/* both views share one cell, so switching never shifts the layout */
+.about-stack { display: grid; }
+.about-view {
+  grid-area: 1 / 1;
+  opacity: 0;
+  filter: blur(3px);
+  visibility: hidden;
+  transition: opacity var(--t-ui) var(--ease-out), filter var(--t-ui) var(--ease-out), visibility 0s linear var(--t-ui);
+}
+.about-view.is-on { opacity: 1; filter: none; visibility: visible; transition-delay: 0s; }
+
+.about-rendered { display: grid; gap: var(--s-2); font-size: var(--fs-2); line-height: 1.55; }
+.about-rendered p:not(:first-child) { color: var(--c-ink-2); font-size: var(--fs-1); }
+.about-rendered strong { font-weight: 700; color: var(--c-ink); }
+
+.about-md {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: var(--s-3);
+  border-radius: var(--r-card);
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+  font-size: 0.8125rem;
+}
+.md-mark { color: var(--c-clay); }
+.md-bold { font-weight: 500; }
+
+@media (max-width: 860px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-view { filter: none; }
+}

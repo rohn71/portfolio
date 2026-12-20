@@ -3,16 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0e0e0e" />
-    <meta name="description" content="Rohhun Laiju — Software Engineer Portfolio" />
+    <meta name="theme-color" content="#F5F2EA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Rohhun Laiju, software engineer at Ping Identity. React, Node.js and AI agent tooling. Based in Bangalore." />
+    <link rel="icon" href="%PUBLIC_URL%/images/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Rohhun Laiju</title>
+    <script>
+      // apply a saved theme before first paint, so there is no flash
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="%PUBLIC_URL%/loader.css" />
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="page-loader">
-      <span></span><span></span><span></span>
-    </div>
+    <noscript>Rohhun Laiju, software engineer at Ping Identity. This site needs JavaScript; the CV is at /Rohhun_Laiju_Resume.pdf.</noscript>
+    <div id="page-loader" aria-hidden="true"><img src="%PUBLIC_URL%/images/logo.png" alt="" width="56" height="56" /></div>
     <div id="root"></div>
   </body>
 </html>

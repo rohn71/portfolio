@@ -1,0 +1,45 @@
+.contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--s-5); align-items: start; }
+.contact-head { font-size: clamp(3rem, 1.4rem + 6vw, 6.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; overflow-wrap: break-word; min-width: 0; }
+
+.socials { list-style: none; margin-top: var(--s-4); border-top: 1px solid var(--c-rule); }
+.socials li { border-bottom: 1px solid var(--c-rule); }
+.social {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 60px;
+  text-decoration: none;
+  transition: color var(--t-ui) ease;
+}
+.social-icon { width: 22px; height: 22px; }
+.social-platform { font-weight: 700; font-size: var(--fs-2); }
+.social-handle { color: var(--c-ink-2); font-size: var(--fs-0); }
+@media (hover: hover) and (pointer: fine) {
+  .social:hover .social-platform { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--c-accent); }
+}
+
+.composer { padding: var(--s-4); border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-rule); display: grid; gap: var(--s-3); }
+.composer-title { font-size: var(--fs-3); font-weight: 700; letter-spacing: -0.02em; }
+.composer-field { display: grid; gap: 0.5rem; border: 0; min-width: 0; }
+.composer-field > label, .composer-field legend { font-weight: 600; font-size: var(--fs-0); padding: 0; margin-bottom: 0.1rem; }
+.composer-optional { font-weight: 400; color: var(--c-ink-2); }
+.composer-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); border-radius: 14px; }
+.composer-seg label { justify-content: center; text-align: center; border-radius: 10px; }
+.composer-field input[type='text'] {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--r-ctl);
+  border: 1.5px solid var(--c-rule);
+  background: var(--c-bg);
+  font-size: 1rem;
+}
+.composer-field input[type='text']:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 1px; }
+.composer-preview { display: grid; gap: 0.2rem; padding: var(--s-2); border-radius: var(--r-ctl); background: var(--c-surface-2); font-size: var(--fs-0); overflow-wrap: anywhere; }
+.composer-preview span { display: inline-block; min-width: 4.5rem; color: var(--c-ink-2); }
+.composer-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+@media (max-width: 860px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .composer { padding: var(--s-3); }
+}
