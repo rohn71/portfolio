@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { scrollToY } from '../lib/smoothScroll';
+import { cardDirector, cardTransitionZones } from '../components/card/CardStage';
 
 export const SECTION_IDS = ['hero', 'about', 'skills', 'resume', 'connect'];
 
@@ -56,10 +57,15 @@ export function useActiveSection() {
 
     setActive(id);
     lockRef.current = true;
-    scrollToY(top, () => {
+    const done = () => {
       lockRef.current = false;
       setActive(detect());
-    });
+    };
+    // skipping over a section: the card goes straight there in one transition;
+    // to the next section (or back to the previous one) it plays the usual one
+    const skips = Math.abs(SECTION_IDS.indexOf(id) - SECTION_IDS.indexOf(detect())) > 1;
+    if (skips && cardDirector.jump) cardDirector.jump(id, top, done);
+    else scrollToY(top, done, cardTransitionZones());
   }, [detect]);
 
   return { active, navigate };

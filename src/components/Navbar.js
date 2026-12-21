@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { TIMELINE } from './card/CardStage';
 import './Navbar.css';
 
 const links = [
@@ -13,8 +14,44 @@ const links = [
  * pill slides so that item sits in the middle of the screen.
  */
 export default function Navbar({ active, onNavigate }) {
+  const navRef = useRef(null);
   const trackRef = useRef(null);
   const [shift, setShift] = useState(0);
+
+  // Hidden over the hero; it drops in from above the top edge as the card glides into
+  // About (the second part of hero → about, after the flip), scrubbed by the scroll, and
+  // rises away again on the way back up. Fully hidden, it is also out of the tab order.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const from = TIMELINE.aboutStart + (TIMELINE.aboutEnd - TIMELINE.aboutStart) * 0.4;
+    const to = TIMELINE.aboutEnd;
+    let raf = 0, hidden = null;
+    const apply = () => {
+      raf = 0;
+      const H = window.innerHeight;
+      const t = Math.min(1, Math.max(0, (window.scrollY - from * H) / ((to - from) * H)));
+      // reduced motion: no slide, it is simply there once About is reached
+      const p = reduce ? (t >= 0.5 ? 1 : 0) : 1 - (1 - t) ** 3; // ease-out: it arrives softly
+      nav.style.transform = `translate3d(0, ${((p - 1) * 100).toFixed(2)}%, 0)`;
+      nav.style.opacity = String(Math.min(1, p * 1.5).toFixed(3));
+      const isHidden = p === 0;
+      if (isHidden !== hidden) {
+        hidden = isHidden;
+        if (isHidden) nav.setAttribute('inert', ''); else nav.removeAttribute('inert');
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    apply();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -46,7 +83,7 @@ export default function Navbar({ active, onNavigate }) {
   };
 
   return (
-    <nav className="pill-nav" aria-label="Sections">
+    <nav className="pill-nav" ref={navRef} aria-label="Sections">
       <a href="#hero" className="pill-home" onClick={(e) => go(e, 'hero')} aria-label="Back to top">
         {/* the logo PNG (in public/) is a stencil painted in the theme's logo colour;
             the path is passed as a variable so the CSS bundler leaves it alone */}

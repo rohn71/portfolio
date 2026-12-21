@@ -5,7 +5,7 @@ import SkillsBack from './SkillsBack';
 import ResumeBack from './ResumeBack';
 import ConnectBack from './ConnectBack';
 import ConnectPanel from './ConnectPanel';
-import { gsap, ScrollTrigger } from '../../lib/smoothScroll';
+import { gsap, ScrollTrigger, jumpToY } from '../../lib/smoothScroll';
 import { printHalftone } from '../../lib/halftone';
 import { CARD_NO } from '../../constants';
 import './CardStage.css';
@@ -26,8 +26,8 @@ import './CardStage.css';
  *   hero ─ flip sideways, glide right ─▶ about
  *        ─ flip top-over while turning a quarter (lands portrait),
  *          glide to the centre and zoom in, then tilt back ─▶ skills
- *        ─ full 360° turn end over end, then lie flat and grow ─▶ resume
- *        ─ zoom out, flip, quarter turn (lands landscape),
+ *        ─ half turn (180°) end over end, then lie flat and grow ─▶ resume
+ *        ─ zoom out, quarter turn (lands landscape),
  *          zoom out further, slide down ─▶ connect
  *
  * Quarter turns: a card turned 90° would show its content sideways, so at the
@@ -50,8 +50,8 @@ const FIRST = 0.04;  // hero → about starts as soon as the page moves
 const STEPS = {
   about: [['flip', 0.4], ['morph', 0.6]],                                   // flip sideways, glide
   skills: [['flip2', 0.34], ['morph2', 0.33], ['tilt2', 0.33]],             // flip + quarter turn, centre, tilt
-  resume: [['flip3', 0.5], ['morph3', 0.5]],                                // full turn, lie flat
-  connect: [['shrink', 0.2], ['flip4', 0.24], ['turn', 0.2], ['shrink2', 0.14], ['slide', 0.22]],
+  resume: [['flip3', 0.5], ['morph3', 0.5]],                                // half turn, lie flat
+  connect: [['shrink', 0.25], ['turn', 0.3], ['shrink2', 0.18], ['slide', 0.27]],
 };
 
 export const TIMELINE = {
@@ -64,6 +64,33 @@ export const TIMELINE = {
   connectDelay: HOLD,                            // after the resume's end, before Connect
   connectLength: LENGTH,
 };
+
+/**
+ * Where the card moves on the page, for pacing a nav jump (scrollToY): each transition,
+ * and the pan down the resume, as [start, end, seconds to spend on it] in px of scroll.
+ * Connect's moves with the resume's length.
+ */
+export function cardTransitionZones() {
+  const H = window.innerHeight, T = TIMELINE;
+  const travel = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--resume-travel')) || 0;
+  const PER_TRANSITION = 0.7;
+  const zone = (start) => [start * H, (start + LENGTH) * H, PER_TRANSITION];
+  const connect = (T.resumeEnd + T.connectDelay) * H + travel;
+  return [
+    zone(T.aboutStart),
+    zone(T.skillsStart),
+    zone(T.resumeStart),
+    [T.resumeEnd * H, T.resumeEnd * H + travel, Math.min(0.7, (travel / H) * 0.55)], // the pan down the resume
+    [connect, connect + LENGTH * H, PER_TRANSITION],
+  ];
+}
+
+/**
+ * A nav jump that skips sections: the card goes straight to the target section in one
+ * transition while the page jumps there underneath (set up by CardStage; null until then).
+ * cardDirector.jump(id, y, done)
+ */
+export const cardDirector = { jump: null };
 
 const CONNECT_PEEK = 108; // how much of the footer card shows at the bottom
 
@@ -187,7 +214,7 @@ function resumeTravel(W, H, fit) {
   return Math.max(0, (fit.h || 0) - p.h * p.scale);
 }
 
-// resume → connect: a portrait card mid-screen (zoomed out a bit), which flips,
+// resume → connect: a portrait card mid-screen (zoomed out a bit), which
 // turns landscape, zooms out further and parks at the bottom with its top strip showing
 function connectPoses(W, H) {
   const box = portrait(W);
@@ -218,8 +245,6 @@ function layFace(inner, pose, bleed, text = 1) {
   inner.style.setProperty('--bleed', `${bleed.toFixed(1)}px`);
 }
 
-// a full turn shown with one face: past edge-on, the back is drawn mirrored back
-const fold = (a) => (a <= 90 ? a : a <= 270 ? a - 180 : a - 360);
 
 export default function CardStage({ onNavigate }) {
   const heroRef = useRef(null);
@@ -256,9 +281,11 @@ export default function CardStage({ onNavigate }) {
     // 0 → 1 each, eased by the timeline
     const progress = {
       flip: 0, morph: 0, flip2: 0, morph2: 0, tilt2: 0, flip3: 0, morph3: 0,
-      shrink: 0, flip4: 0, turn: 0, shrink2: 0, slide: 0,
+      shrink: 0, turn: 0, shrink2: 0, slide: 0,
     };
     const deal = dealRef.current;
+    let direct = null;          // a nav jump across sections, while it runs
+    let last = { p: null, shown: 'hero' }; // the pose last drawn, where a jump starts from
     // one driver per transition (0 → 1, eased once by its tween); the steps are cut from it
     const drive = { about: 0, skills: 0, resume: 0, connect: 0 };
 
@@ -297,21 +324,19 @@ export default function CardStage({ onNavigate }) {
       } else if (g.shrink2 > 0) {
         p = mix({ ...connect.turned, z: 0 }, connect.center, g.shrink2); shown = 'connect';
       } else if (g.turn > 0) {
-        // landscape box, turned upright
+        // the quarter turn to landscape: the landscape box, starting turned back to portrait
+        // (at the start it looks exactly like the portrait card). The resume has faded out
+        // during the zoom out, so the face swaps to Connect's here unseen, with no flip.
         p = { ...connect.turned, z: -90 + 90 * g.turn }; shown = 'connect';
-      } else if (g.flip4 > 0) {
-        // flips sideways; edge-on, it swaps to the landscape box (still turned portrait)
-        const a = g.flip4 * 180;
-        if (a <= 90) { p = connect.small; flip = `rotateY(${-a}deg)`; shown = 'resume'; }
-        else { p = connect.turned; flip = `rotateX(${a - 180}deg)`; shown = 'connect'; }
       } else if (g.shrink > 0) {
         p = mix(resumeRead, connect.small, g.shrink); shown = 'resume';
       } else if (g.morph3 > 0) {
         p = mix(skills, resumeRead, g.morph3); shown = 'resume';
       } else if (g.flip3 > 0) {
-        // a full turn end over end, in place
-        const a = g.flip3 * 360;
-        p = skills; flip = `rotateX(${fold(a)}deg)`; shown = a > 90 ? 'resume' : 'skills';
+        // a half turn end over end, in place: Skills goes over the top, Resume comes up
+        // (past edge-on the face is swapped and drawn mirrored back, as in every flip)
+        const a = g.flip3 * 180;
+        p = skills; flip = `rotateX(${a <= 90 ? a : a - 180}deg)`; shown = a > 90 ? 'resume' : 'skills';
       } else if (g.tilt2 > 0) {
         p = mix(skillsFlat, skills, g.tilt2); shown = 'skills';
       } else if (g.morph2 > 0) {
@@ -331,6 +356,30 @@ export default function CardStage({ onNavigate }) {
         flip = `rotateY(${a > 90 ? 180 - a : -a}deg)`;
         shown = a > 90 ? 'about' : 'hero';
       }
+      // a nav jump across sections: one transition straight from where the card was to the
+      // target section's settled pose. It zooms and moves (by centre and zoom, so the box can
+      // turn), flips top over, and at edge-on swaps the face and, if landscape and portrait
+      // differ, the box (the same trick as every quarter turn)
+      if (direct) {
+        const targets = { hero, about, skills, resume, connect: connect.bottom };
+        const p0 = direct.p0, p1 = targets[direct.id], t = direct.v;
+        const cy0 = p0.y + (p0.h * p0.scale) / 2, cy1 = p1.y + (p1.h * p1.scale) / 2;
+        const scale = lerp(p0.scale, p1.scale, t), cy = lerp(cy0, cy1, t);
+        const swap = p0.w !== p1.w, toPortrait = p0.w > p0.h;
+        const a = 180 * t, sign = direct.forward ? 1 : -1;
+        const first = a <= 90;
+        const box = first ? { w: p0.w, h: p0.h } : { w: p1.w, h: p1.h };
+        let z = p0.z * (1 - t);
+        if (swap) z += first ? (toPortrait ? 90 * t : -90 * t) : (toPortrait ? 90 * t - 90 : 90 - 90 * t);
+        p = {
+          ...base, ...box, scale, z,
+          cx: lerp(p0.cx, p1.cx, t), y: cy - (box.h * scale) / 2,
+          rx: lerp(p0.rx, p1.rx, t), glow: lerp(p0.glow, p1.glow, t), bleed: lerp(p0.bleed, p1.bleed, t),
+        };
+        flip = `rotateX(${sign * (first ? a : a - 180)}deg)`;
+        shown = first ? direct.face0 : direct.id;
+      }
+      last = { p, shown };
       flipper.style.transform = flip;
 
       // the box only ever takes one of two sizes (landscape or portrait); all the rest is transform
@@ -383,7 +432,7 @@ export default function CardStage({ onNavigate }) {
       else if (progress.morph3 >= 0.995) reveal = 'resume';
       else if (progress.tilt2 >= 0.995 && progress.flip3 === 0) reveal = 'skills';
       else if (progress.morph >= 0.995 && progress.flip2 === 0) reveal = 'about';
-      setRevealed(reveal);
+      setRevealed(direct ? '' : reveal);
 
       const hv = seen(hero);
       const line = { x: hv.x, y: hv.y + hv.h + 24, w: hv.w, shown: progress.flip < 0.02 };
@@ -462,6 +511,22 @@ export default function CardStage({ onNavigate }) {
     fitResume();
 
     const onResize = () => { fitResume(); render(); };
+
+    // the nav's jump across sections: the page moves at once, the card takes one transition
+    let directTween = null;
+    cardDirector.jump = (id, y, done) => {
+      if (!last.p) { jumpToY(y); if (done) done(); return; }
+      directTween?.kill();
+      direct = { v: 0, id, p0: last.p, face0: last.shown, forward: y > window.scrollY };
+      jumpToY(y);
+      directTween = gsap.to(direct, {
+        v: 1,
+        duration: REDUCE ? 0 : 1.2,
+        ease: 'power2.inOut',
+        onUpdate: render,
+        onComplete: () => { direct = null; directTween = null; render(); if (done) done(); },
+      });
+    };
     // the plain scroll listener keeps the resume slide in step once the timeline has ended
     const onScroll = () => render();
 
@@ -511,6 +576,8 @@ export default function CardStage({ onNavigate }) {
       tl2.scrollTrigger?.kill();
       tl2.kill();
       dealTween?.kill();
+      directTween?.kill();
+      cardDirector.jump = null;
     };
   }, []);
 

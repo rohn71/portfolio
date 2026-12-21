@@ -11,6 +11,10 @@
 	align-items: center;
 	justify-content: center;
 	pointer-events: none;
+	/* slid up out of view over the hero; Navbar.js drops it in with the scroll */
+	transform: translate3d(0, -100%, 0);
+	opacity: 0;
+	will-change: transform, opacity;
 }
 
 .pill-home {

@@ -125,6 +125,29 @@
 		0 10px 22px var(--shadow-soft);
 	transform: translateZ(14px);
 	transform-style: preserve-3d;
+	/* the name is sized from the plate itself (below), so it fills it edge to edge */
+	container-type: inline-size;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* desktop: the card is landscape, so height is what runs out. The plate takes all the
+   height between the top line and the stats, and the name is as large as fits its
+   width or its height, whichever runs out first */
+@media (min-width: 901px) {
+	.hero-plate {
+		flex: 1 1 0;
+		min-height: 0;
+		container-type: size;
+		margin-top: clamp(0.6rem, 1.2vw, 0.85rem);
+		/* more room below than above: the name's 3D depth hangs off its bottom edge */
+		padding-block: clamp(0.5rem, 1vw, 0.75rem) clamp(1.1rem, 2vw, 1.5rem);
+	}
+
+	.hero-stats {
+		margin-top: clamp(0.6rem, 1.2vw, 0.85rem);
+	}
 }
 
 /* ── stats strip: two cells like a player card ── */
@@ -203,8 +226,16 @@
 }
 
 .hero-card .obese-name {
-	--gh: clamp(3.4rem, 12vw, 8.4rem);
+	/* the name is 4.25 glyph-heights wide and 2.1 tall (two rows, with the depth);
+	   a hair under, so the 3D depth never touches the plate's edge */
+	--gh: calc(100cqw / 4.32);
 	color: var(--name);
+}
+
+@media (min-width: 901px) {
+	.hero-card .obese-name {
+		--gh: min(calc(100cqw / 4.32), calc(100cqh / 2.16));
+	}
 }
 
 /* ── under the card: the two buttons ── */
@@ -212,13 +243,6 @@
 	display: flex;
 	gap: 0.6rem;
 	flex-wrap: wrap;
-}
-
-/* phones: the card fills the screen width instead of floating small */
-@media (max-width: 700px) {
-	.hero-card .obese-name {
-		--gh: clamp(2.3rem, 14vw, 4rem);
-	}
 }
 
 /* phones: the stats stack into one column of label/value pairs */
