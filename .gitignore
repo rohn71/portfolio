@@ -1,3 +1,6 @@
 node_modules
 build
 .taste-skill/
+
+# a borrowed card print, used locally only until its rights are cleared
+public/images/card-print-external.jpg

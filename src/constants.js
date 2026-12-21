@@ -25,8 +25,10 @@ export const ROLE = 'Software Engineer';
 
 export const NAME_TEXT        = 'ROHHUN LAIJU';
 
-// printed on the card like a collectible's number (71, as in github.com/rohn71)
-export const CARD_NO          = `No. 001 · ${new Date().getFullYear()}`;
+// printed on the card like a collectible's number: the hero front shows CARD_NUMBER,
+// every back shows CARD_NO (with the year)
+export const CARD_NUMBER      = 'No. 001';
+export const CARD_NO          = `${CARD_NUMBER} · ${new Date().getFullYear()}`;
 
 // ─── About ────────────────────────────────────────────────────────────────────
 

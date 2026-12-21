@@ -1,6 +1,6 @@
 /* Hallmark · dismissed 20 · not a Hallmark-generated page, see App.css */
 /* ── the hero card, as a collectible trading card ──
-   navy stock with the back's halftone, a gold keyline, a raised name plate, a stats strip */
+   navy stock with the back's doodle wall, a gold keyline, a raised name plate, a stats strip */
 .hero-card {
 	--keyline-inset: clamp(7px, 1vw, 10px);
 	--pad-x: clamp(1.25rem, 3.2vw, 2.5rem);
@@ -16,11 +16,11 @@
 	/* the card's corner, at the card's zoom (the back's corner zooms with the card) */
 	border-radius: calc(var(--r-lg) * var(--fz, 1));
 	background-color: var(--surface);
-	/* the halftone from the back, its densest spot off to the right behind the name */
-	background-image: var(--card-print, none);
+	/* the stock's print (Doodle Wall), as on the back (portrait on phones, below) */
+	background-image: var(--print-l, none);
 	background-repeat: no-repeat;
-	background-size: 1100px 1100px;
-	background-position: calc(100% + 420px) 50%;
+	background-size: cover;
+	background-position: center;
 	border: 1px solid var(--line);
 	/* the trading card's gold keyline, printed just inside the edge */
 	outline: 1px solid var(--keyline);
@@ -243,6 +243,13 @@
 	display: flex;
 	gap: 0.6rem;
 	flex-wrap: wrap;
+}
+
+/* phones: the card is portrait, so is its wall */
+@media (max-width: 900px) {
+	.hero-card {
+		background-image: var(--print-p, none);
+	}
 }
 
 /* phones: the stats stack into one column of label/value pairs */

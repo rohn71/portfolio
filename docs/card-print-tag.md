@@ -1,0 +1,13 @@
+# Tag
+
+*A generative print for the portfolio card's stock (`src/lib/graffiti.js`, viewer: `docs/graffiti-viewer.html`).*
+
+A tag is the most compressed form of graffiti: a name reduced to one continuous gesture, made fast, at arm's length, with a can that never stops hissing. It is handwriting pushed to the edge of legibility, where rhythm matters more than letters: loops that close and open, verticals that snap down and spring back, a slant that leans into the direction of travel. Tag is a generative movement that keeps that gesture and lets the letters go. It writes no word. It writes the motion of writing one.
+
+The algorithm builds each tag as a sequence of glyph-motions laid along a gently rising baseline: a loop, a downstroke, a hook, a zigzag, chosen by the seed and joined into one unbroken path through a smooth spline. Small seeded wobbles in height, width and spacing keep any two strokes from repeating, the way no writer's hand is ever the same twice. The result is a tag that looks unmistakably written yet spells nothing. That ambiguity is the craft: it should feel like the work of a writer with years on the wall, produced by a meticulously crafted algorithm tuned until the rhythm feels practiced rather than random.
+
+Paint is simulated, not drawn. Along the path, the line swells and thins with a pressure that drifts like a real wrist. A dense core is laid where the nozzle is aimed, and around it a cloud of overspray: thousands of tiny droplets scattered in a soft falloff, thicker where the hand slowed. Where the stroke turns flat and the pressure is high, paint pools, and a drip runs down under gravity: a line that thins as it falls and ends in a small round bead. Every one of these behaviours is the product of painstaking calibration, the spread of the spray, the odds of a drip and its length, refined through careful iteration by someone at the very top of their field.
+
+The palette is one ink on one stock: the card's off-white on its navy, at an opacity low enough to read as a mark left on a surface rather than an image placed on it. Overspray and drips carry most of the texture, the core carries the gesture, and the empty card around the tag is left untouched, so text set over the card always has a quiet place to sit. Restraint is the master-level skill here: graffiti is loud by nature, and the whole art of this print is making it whisper.
+
+Each seed writes a different tag, in a different place, at a different slant. The same seed always writes the same one, stroke for stroke, drip for drip. Beauty lives in the process, in a gesture that is computed rather than traced, and that should feel, at a glance, like a real hand passed this way.

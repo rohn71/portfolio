@@ -1,5 +1,5 @@
 import React, { forwardRef, useRef } from 'react';
-import { NAME_TEXT, ROLE } from '../../constants';
+import { CARD_NUMBER, NAME_TEXT, ROLE } from '../../constants';
 import ObeseName from '../obese/ObeseName';
 import '../HeroSection.css';
 
@@ -25,7 +25,7 @@ const HeroFront = forwardRef(function HeroFront(_props, cardRef) {
         <p className="hero-hello">hey, i'm</p>
         <span className="hero-no">
           <span className="hero-rarity" aria-hidden="true" />
-          No. 071
+          {CARD_NUMBER}
         </span>
       </div>
 

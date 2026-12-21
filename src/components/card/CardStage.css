@@ -115,14 +115,14 @@
 	mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
 
-/* the back: plain card stock in the frame's navy, with a faint halftone dot
-   screen (src/lib/halftone.js) placed per section */
+/* the back: plain card stock in the frame's navy, printed with Doodle Wall: a faint
+   wall of doodles packed edge to edge (src/lib/doodle.js) */
 .card-face--back {
 	border-radius: var(--r-lg);
 	background-color: var(--surface);
-	background-image: var(--card-print, none);
+	background-image: var(--print-l, none);
 	background-repeat: no-repeat;
-	background-size: 1100px 1100px;
+	background-size: cover;
 	background-position: center;
 	border: 1px solid var(--line);
 	box-shadow: 0 30px 60px var(--shadow-card);
@@ -161,21 +161,20 @@
 	content: none;
 }
 
-/* About: the photo sits in the middle of the print, on the card's left edge */
-.card-face--back.card-face--about {
-	--print: calc(var(--card-h, 600px) * 1.9);
-	background-size: var(--print) var(--print);
-	background-position: calc(var(--print) / -2) 50%;
+/* the portrait cards get the portrait print, from the top; the Resume, which scrolls
+   down to its end, has it along its bottom, fading out towards the top */
+.card-face--back.card-face--skills {
+	background-image: var(--print-p, none);
 }
 
-/* Resume: several screens tall; the print marks its top corner */
 .card-face--back.card-face--resume {
-	background-position: calc(100% + 380px) -380px;
+	background-image: var(--print-b, none);
 }
 
-/* Connect: only the top strip shows; the print's upper edge peeks in */
-.card-face--back.card-face--connect {
-	background-position: 50% 30%;
+@media (max-width: 900px) {
+	.card-face--back.card-face--about {
+		background-image: var(--print-p, none);
+	}
 }
 
 /* ── hero: line + buttons under the card ── */

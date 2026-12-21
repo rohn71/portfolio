@@ -6,9 +6,13 @@ import ResumeBack from './ResumeBack';
 import ConnectBack from './ConnectBack';
 import ConnectPanel from './ConnectPanel';
 import { gsap, ScrollTrigger, jumpToY } from '../../lib/smoothScroll';
-import { printHalftone } from '../../lib/halftone';
+import { printDoodle } from '../../lib/doodle';
+import { printImage } from '../../lib/imagePrint';
 import { CARD_NO } from '../../constants';
 import './CardStage.css';
+// A borrowed line-art image for the card's print, local only (git-ignored) until its
+// rights are cleared; without it the card falls back to the generated Doodle Wall
+const EXTERNAL_PRINT = '/images/card-print-external.jpg';
 
 /*
  * One card that lives above the page and changes pose per section.
@@ -260,18 +264,24 @@ export default function CardStage({ onNavigate }) {
   const [face, setFace] = useState('hero');
   const [revealed, setRevealed] = useState(''); // which section's content is showing
   const [heroLine, setHeroLine] = useState({ x: 0, y: 0, w: 0, shown: true });
-  const [print, setPrint] = useState(null); // the halftone printed on the card stock
+  // the print on the card stock: one image for the landscape card (from the right), one for
+  // the portrait card (from the top) and one for the Resume (from the bottom), drawn once
+  // when the browser is idle. The portrait ones are drawn larger: those cards are zoomed in
+  const [prints, setPrints] = useState({ l: null, p: null, b: null });
   const glowRef = useRef(null);
   const dealRef = useRef({ v: REDUCE ? 1 : 0 });              // the card being dealt in on load
   const [dealt, setDealt] = useState(REDUCE);
 
-  // print the card stock once (seeded, so it's the same print on every visit)
   useEffect(() => {
-    let url = null, alive = true;
-    printHalftone(1400).then((u) => {
-      if (alive) { url = u; setPrint(u); } else if (u) URL.revokeObjectURL(u);
+    let alive = true;
+    const urls = [];
+    const make = async (w, h, side = 'auto') => (await printImage(EXTERNAL_PRINT, w, h, { side })) || printDoodle(w, h, { side });
+    Promise.all([make(1400, 1000), make(1500, 2100), make(1500, 2100, 'bottom')]).then(([l, p, b]) => {
+      urls.push(l, p, b);
+      if (alive) setPrints({ l, p, b });
+      else urls.forEach((u) => u && URL.revokeObjectURL(u));
     });
-    return () => { alive = false; if (url) URL.revokeObjectURL(url); };
+    return () => { alive = false; urls.forEach((u) => u && URL.revokeObjectURL(u)); };
   }, []);
 
   // ── drive the card from the scroll position (GSAP ScrollTrigger, scrubbed) ──
@@ -613,7 +623,11 @@ export default function CardStage({ onNavigate }) {
   return (
     <div
       className={`card-stage${dealt ? ' is-dealt' : ''}`}
-      style={print ? { '--card-print': `url(${print})` } : undefined}
+      style={{
+        '--print-l': prints.l ? `url(${prints.l})` : 'none',
+        '--print-p': prints.p ? `url(${prints.p})` : 'none',
+        '--print-b': prints.b ? `url(${prints.b})` : 'none',
+      }}
     >
       <div className="card-glow" ref={glowRef} aria-hidden="true" />
       <div
