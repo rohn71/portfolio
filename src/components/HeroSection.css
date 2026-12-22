@@ -17,7 +17,7 @@
 	border-radius: calc(var(--r-lg) * var(--fz, 1));
 	background-color: var(--surface);
 	/* the stock's print (Doodle Wall), as on the back (portrait on phones, below) */
-	background-image: var(--print-l, none);
+	background-image: var(--print-hero, none);
 	background-repeat: no-repeat;
 	background-size: cover;
 	background-position: center;
@@ -243,13 +243,6 @@
 	display: flex;
 	gap: 0.6rem;
 	flex-wrap: wrap;
-}
-
-/* phones: the card is portrait, so is its wall */
-@media (max-width: 900px) {
-	.hero-card {
-		background-image: var(--print-p, none);
-	}
 }
 
 /* phones: the stats stack into one column of label/value pairs */

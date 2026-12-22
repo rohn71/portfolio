@@ -96,6 +96,19 @@ export function cardTransitionZones() {
  */
 export const cardDirector = { jump: null };
 
+/**
+ * The doodle print sits on one edge of the card, and moves with it as the card flips and
+ * turns: right on the hero; the sideways flip brings it to the left (About); the top-over
+ * flip with a quarter turn takes it to the top (Skills); the half turn to the bottom
+ * (Resume); the quarter turn back to landscape to the left (Connect). Phones don't turn on
+ * the way to Skills, so it stays on the left until Connect turns it to the top.
+ * Each entry: [card shape, the side the print starts from].
+ */
+const PRINT_SIDES = {
+  desktop: { hero: ['L', 'right'], about: ['L', 'left'], skills: ['P', 'top'], resume: ['P', 'bottom'], connect: ['L', 'left'] },
+  phone: { hero: ['P', 'right'], about: ['P', 'left'], skills: ['P', 'left'], resume: ['P', 'left'], connect: ['L', 'top'] },
+};
+
 const CONNECT_PEEK = 108; // how much of the footer card shows at the bottom
 
 const RESUME_TOP = 100;   // card top under the nav
@@ -264,24 +277,41 @@ export default function CardStage({ onNavigate }) {
   const [face, setFace] = useState('hero');
   const [revealed, setRevealed] = useState(''); // which section's content is showing
   const [heroLine, setHeroLine] = useState({ x: 0, y: 0, w: 0, shown: true });
-  // the print on the card stock: one image for the landscape card (from the right), one for
-  // the portrait card (from the top) and one for the Resume (from the bottom), drawn once
-  // when the browser is idle. The portrait ones are drawn larger: those cards are zoomed in
-  const [prints, setPrints] = useState({ l: null, p: null, b: null });
+  // the print on the card stock, one image per section, each faded in from that section's
+  // doodle side (PRINT_SIDES), drawn once when the browser is idle
+  const [prints, setPrints] = useState({});
   const glowRef = useRef(null);
   const dealRef = useRef({ v: REDUCE ? 1 : 0 });              // the card being dealt in on load
   const [dealt, setDealt] = useState(REDUCE);
 
   useEffect(() => {
-    let alive = true;
-    const urls = [];
-    const make = async (w, h, side = 'auto') => (await printImage(EXTERNAL_PRINT, w, h, { side })) || printDoodle(w, h, { side });
-    Promise.all([make(1400, 1000), make(1500, 2100), make(1500, 2100, 'bottom')]).then(([l, p, b]) => {
-      urls.push(l, p, b);
-      if (alive) setPrints({ l, p, b });
-      else urls.forEach((u) => u && URL.revokeObjectURL(u));
-    });
-    return () => { alive = false; urls.forEach((u) => u && URL.revokeObjectURL(u)); };
+    let alive = true, urls = [], phone = null;
+    const draw = () => {
+      if (isPhone(window.innerWidth) === phone) return;
+      phone = isPhone(window.innerWidth);
+      const sides = phone ? PRINT_SIDES.phone : PRINT_SIDES.desktop;
+      // one image per distinct shape and side; the portrait ones are drawn larger: those
+      // cards are zoomed in
+      const jobs = {};
+      for (const [shape, side] of Object.values(sides)) {
+        const key = `${shape}-${side}`;
+        if (jobs[key]) continue;
+        const [w, h] = shape === 'L' ? [1400, 1000] : [1500, 2100];
+        jobs[key] = printImage(EXTERNAL_PRINT, w, h, { side }).then((u) => u || printDoodle(w, h, { side }));
+      }
+      const keys = Object.keys(jobs);
+      Promise.all(keys.map((k) => jobs[k])).then((made) => {
+        const byKey = Object.fromEntries(keys.map((k, i) => [k, made[i]]));
+        if (!alive || isPhone(window.innerWidth) !== phone) { made.forEach((u) => u && URL.revokeObjectURL(u)); return; }
+        const old = urls;
+        urls = made;
+        setPrints(Object.fromEntries(Object.entries(sides).map(([id, [shape, side]]) => [id, byKey[`${shape}-${side}`]])));
+        old.forEach((u) => u && URL.revokeObjectURL(u));
+      });
+    };
+    draw();
+    window.addEventListener('resize', draw);
+    return () => { alive = false; window.removeEventListener('resize', draw); urls.forEach((u) => u && URL.revokeObjectURL(u)); };
   }, []);
 
   // ── drive the card from the scroll position (GSAP ScrollTrigger, scrubbed) ──
@@ -624,9 +654,7 @@ export default function CardStage({ onNavigate }) {
     <div
       className={`card-stage${dealt ? ' is-dealt' : ''}`}
       style={{
-        '--print-l': prints.l ? `url(${prints.l})` : 'none',
-        '--print-p': prints.p ? `url(${prints.p})` : 'none',
-        '--print-b': prints.b ? `url(${prints.b})` : 'none',
+        ...Object.fromEntries(Object.entries(prints).map(([id, u]) => [`--print-${id}`, u ? `url(${u})` : 'none'])),
       }}
     >
       <div className="card-glow" ref={glowRef} aria-hidden="true" />
