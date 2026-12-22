@@ -1,14 +1,10 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import './App.css';
 import Navbar from './components/Navbar';
 import CardStage from './components/card/CardStage';
+import ModeToggle from './components/ModeToggle';
 import { useActiveSection } from './hooks/useActiveSection';
 import { startSmoothScroll } from './lib/smoothScroll';
-
-// colour experiments: loaded in local development only, so none of it ships in the built site
-const ThemeLab = process.env.NODE_ENV === 'development'
-  ? lazy(() => import('./components/dev/ThemeLab'))
-  : null;
 
 function App() {
   const { active, navigate } = useActiveSection();
@@ -20,7 +16,7 @@ function App() {
     <div className="App">
       <Navbar active={active} onNavigate={navigate} />
       <CardStage onNavigate={navigate} />
-      {ThemeLab && <Suspense fallback={null}><ThemeLab /></Suspense>}
+      <ModeToggle />
       <main>
         {/* every section lives on the card (Connect's links sit above it); these sections only give it
             scroll room. data-nav-at = where a nav click lands, in screen heights

@@ -5,19 +5,20 @@
  * Design tokens: the whole site draws from these.
  *   one typeface (Instrument Sans) + a mono for dates and small print (DM Mono);
  *   the name is the only other face (Obese, drawn as SVG)
- *   navy for the page and the card, off-white text, one muted grey, and the
- *   name's yellow as the only accent
+ *   Ocean Deep · Mid Gold: deep ocean navy for the page and the card, warm off-white
+ *   text, one muted grey, and the name's gold (#F4CC66) as the only accent.
+ *   Light mode (data-mode="light", below) keeps the card as it is and lays it on paper.
  */
 :root {
-  --bg:         #0b1424;
-  --surface:    #14284a;   /* the card: hero frame and card back */
-  --surface-2:  #1b3358;   /* raised on the card: tiles, nav */
-  --line:       rgb(237 241 247 / 0.1);
-  --line-strong:rgb(237 241 247 / 0.22);
-  --text:       #edf1f7;
-  --muted:      #9aa9bf;
-  --accent:     #f5c842;
-  --on-accent:  #0b1424;
+  --bg:         #000f1d;
+  --surface:    #001e36;   /* the card: hero frame and card back */
+  --surface-2:  #062e4f;   /* raised on the card: tiles, nav */
+  --line:       rgb(244 204 102 / 0.14);
+  --line-strong:rgb(244 204 102 / 0.3);
+  --text:       #f5f1e6;
+  --muted:      #9fb6c6;
+  --accent:     #f4cc66;
+  --on-accent:  #1d1404;
 
   /* the page around the card (nav, line under the hero, Connect panel);
      same as the card's in dark themes, different on a light table */
@@ -28,14 +29,14 @@
 
   --name:       var(--accent);           /* the name on the card (and its full stop) */
   --logo:       var(--accent);
-  --nav-bg:     rgb(20 40 74 / 0.85);
-  --edge:       #0d1d36;               /* the thin edge under raised tiles */
-  --name-ex-near:  rgb(217 168 30);    /* the name's 3D depth, near → far */
-  --name-ex-far:   rgb(96 66 6);
-  --title-ex-near: rgb(104 134 182);   /* section titles' 3D depth */
-  --title-ex-far:  rgb(16 30 56);
-  --glow-warm:  rgb(245 200 66 / 0.13);  /* light under the card: hero, connect */
-  --glow-cool:  rgb(74 140 255 / 0.17);  /* … and the sections in between */
+  --nav-bg:     rgb(0 30 54 / 0.85);
+  --edge:       #000d18;               /* the thin edge under raised tiles */
+  --name-ex-near:  rgb(203 160 55);    /* the name's 3D depth, near → far */
+  --name-ex-far:   rgb(80 58 12);
+  --title-ex-near: rgb(70 125 165);   /* section titles' 3D depth */
+  --title-ex-far:  rgb(0 14 28);
+  --glow-warm:  rgb(244 204 102 / 0.15);  /* light under the card: hero, connect */
+  --glow-cool:  rgb(192 235 255 / 0.08);  /* … and the sections in between */
 
   /* elevation and tints (used by the card, tiles, nav and panels) */
   --shadow-card:  rgb(0 0 0 / 0.45);     /* the card back */
@@ -121,7 +122,7 @@ section {
   position: relative;
 }
 
-/* ── buttons: one primary (yellow) and one quiet style, used everywhere ── */
+/* ── buttons: one primary (gold) and one quiet style, used everywhere ── */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -163,7 +164,7 @@ section {
 ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 
-/* the yellow full stop after headings, echoing the one after the name */
+/* the gold full stop after headings, echoing the one after the name */
 .accent-dot { color: var(--accent); }
 
 /* the page around the card reads the page colours (they differ on a light table) */
@@ -176,146 +177,6 @@ section {
   --line-strong: var(--page-line-strong);
 }
 
-/* ═══ colour themes (try them with the swatches, bottom-left, in development) ═══ */
-
-/* burgundy card stock and gold, like a premium collectible */
-:root[data-theme="oxblood"] {
-  --bg: #140b0d;
-  --surface: #3a1520;
-  --surface-2: #4b1d2a;
-  --line: rgb(245 236 230 / 0.1);
-  --line-strong: rgb(245 236 230 / 0.22);
-  --text: #f5ece6;
-  --muted: #c2a7a5;
-  --accent: #e9b949;
-  --on-accent: #1b0e0c;
-  --nav-bg: rgb(58 21 32 / 0.85);
-  --edge: #200810;
-  --title-ex-near: rgb(160 82 96);
-  --title-ex-far: rgb(40 10 16);
-  --glow-warm: rgb(233 185 73 / 0.14);
-  --glow-cool: rgb(200 60 85 / 0.16);
-}
-
-/* deep green, like a card table */
-:root[data-theme="forest"] {
-  --bg: #0a1512;
-  --surface: #15352b;
-  --surface-2: #1d4538;
-  --line: rgb(236 244 239 / 0.1);
-  --line-strong: rgb(236 244 239 / 0.22);
-  --text: #ecf4ef;
-  --muted: #9ab4a8;
-  --accent: #f5c842;
-  --on-accent: #0a1512;
-  --nav-bg: rgb(21 53 43 / 0.85);
-  --edge: #0b231b;
-  --title-ex-near: rgb(92 146 124);
-  --title-ex-far: rgb(10 32 25);
-  --glow-warm: rgb(245 200 66 / 0.13);
-  --glow-cool: rgb(70 200 150 / 0.13);
-}
-
-/* near-black graphite with a tangerine name */
-:root[data-theme="graphite"] {
-  --bg: #0f1012;
-  --surface: #1c1e23;
-  --surface-2: #26292f;
-  --line: rgb(242 242 240 / 0.1);
-  --line-strong: rgb(242 242 240 / 0.2);
-  --text: #f2f2f0;
-  --muted: #a2a5ac;
-  --accent: #ff7a45;
-  --on-accent: #120a06;
-  --nav-bg: rgb(28 30 35 / 0.85);
-  --edge: #0b0c0e;
-  --name-ex-near: rgb(214 92 44);
-  --name-ex-far: rgb(84 30 8);
-  --title-ex-near: rgb(112 116 126);
-  --title-ex-far: rgb(18 19 22);
-  --glow-warm: rgb(255 122 69 / 0.13);
-  --glow-cool: rgb(160 170 190 / 0.1);
-}
-
-/* ── light: a dark card on a warm paper table ──
-   the table (shared by every paper-* theme) */
-:root[data-theme^="paper"] {
-  --bg: #ebe4d6;
-  --page-text: #1c2333;
-  --page-muted: #5f6574;
-  --page-line: rgb(28 35 51 / 0.14);
-  --page-line-strong: rgb(28 35 51 / 0.3);
-  --nav-bg: rgb(255 252 245 / 0.7);
-  --logo: #1c2333;
-  --title-ex-near: rgb(140 150 170);
-  --title-ex-far: rgb(60 66 80);
-  --glow-warm: rgb(245 200 66 / 0.3);
-}
-
-/* … and the card on it */
-:root[data-theme="paper"] {           /* navy */
-  --glow-cool: rgb(20 40 74 / 0.16);
-}
-
-:root[data-theme="paper-ink"] {       /* near-black, yellow name */
-  --surface: #1c1b1f;
-  --surface-2: #29282d;
-  --text: #f3efe6;
-  --muted: #aaa59c;
-  --line: rgb(243 239 230 / 0.1);
-  --line-strong: rgb(243 239 230 / 0.22);
-  --edge: #0d0c0f;
-  --glow-cool: rgb(28 27 31 / 0.16);
-}
-
-:root[data-theme="paper-oxblood"] {   /* burgundy, gold name */
-  --surface: #4a1624;
-  --surface-2: #5d1e30;
-  --text: #f8eee8;
-  --muted: #d3b2ae;
-  --line: rgb(248 238 232 / 0.1);
-  --line-strong: rgb(248 238 232 / 0.22);
-  --accent: #eebd45;
-  --on-accent: #2a0b14;
-  --edge: #2a0a14;
-  --title-ex-near: rgb(160 90 102);
-  --title-ex-far: rgb(60 18 30);
-  --glow-warm: rgb(238 189 69 / 0.3);
-  --glow-cool: rgb(74 22 36 / 0.16);
-}
-
-:root[data-theme="paper-forest"] {    /* deep green, yellow name */
-  --surface: #1d3c30;
-  --surface-2: #264a3c;
-  --text: #eef4ef;
-  --muted: #a6bdb2;
-  --line: rgb(238 244 239 / 0.1);
-  --line-strong: rgb(238 244 239 / 0.22);
-  --edge: #0f2219;
-  --title-ex-near: rgb(110 150 130);
-  --title-ex-far: rgb(25 55 43);
-  --glow-cool: rgb(29 60 48 / 0.16);
-}
-
-:root[data-theme="paper-terracotta"] { /* rust card, cream name; ink buttons on the page */
-  --surface: #a3472c;
-  --surface-2: #b5573b;
-  --text: #fff4ea;
-  --muted: #f3cdbb;
-  --line: rgb(255 244 234 / 0.14);
-  --line-strong: rgb(255 244 234 / 0.3);
-  --accent: #1c2333;
-  --on-accent: #f6efe3;
-  --name: #fff1d8;
-  --name-ex-near: rgb(122 46 24);
-  --name-ex-far: rgb(52 16 7);
-  --edge: #6e2a17;
-  --title-ex-near: rgb(150 70 45);
-  --title-ex-far: rgb(70 25 12);
-  --glow-warm: rgb(163 71 44 / 0.22);
-  --glow-cool: rgb(163 71 44 / 0.18);
-}
-
 /* ── reduced motion: everything lands in its final state, no travel ──
    (the card's scroll choreography already cuts between poses: see CardStage) */
 @media (prefers-reduced-motion: reduce) {
@@ -325,4 +186,34 @@ section {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }
+}
+
+/* ═══ light mode: the same card, laid on a warm paper page. Only the page around the card
+   changes (page text, nav, glows, shadows); the card keeps its navy and gold. Set on <html>
+   by the script in index.html (the visitor's choice, or their system's) and the toggle. ═══ */
+:root[data-mode="light"] {
+  color-scheme: light;
+  --bg: #f4efe3;
+  --page-text: #001e36;
+  --page-muted: #4f6372;
+  --page-line: rgb(0 30 54 / 0.14);
+  --page-line-strong: rgb(0 30 54 / 0.3);
+  --nav-bg: rgb(255 253 248 / 0.72);
+  --logo: #001e36;
+  --title-ex-near: rgb(150 148 144);
+  --title-ex-far: rgb(70 68 64);
+  --glow-warm: rgb(244 204 102 / 0.3);
+  --glow-cool: rgb(0 30 54 / 0.14);
+  --shadow-card: rgb(40 30 20 / 0.28);
+  --shadow-hero: rgb(40 30 20 / 0.32);
+}
+:root:not([data-mode="light"]) { color-scheme: dark; }
+
+/* gold would sink into the paper, so the things on the page itself (the hero's buttons,
+   Connect's buttons and arrows, the toggle) are navy with gold; the card keeps its gold */
+:root[data-mode="light"] .hero-extras,
+:root[data-mode="light"] .connect-panel,
+:root[data-mode="light"] .mode-toggle {
+  --accent: #001e36;
+  --on-accent: #f4cc66;
 }

@@ -1,3 +1,4 @@
 /* a plain cover in the page colour until the app is ready; the card is then dealt in */
-#page-loader{position:fixed;inset:0;background:#0b1424;z-index:9999;transition:opacity .35s ease,visibility .35s}
+#page-loader{position:fixed;inset:0;background:#000f1d;z-index:9999;transition:opacity .35s ease,visibility .35s}
 #page-loader.hidden{opacity:0;visibility:hidden}
+html[data-mode="light"] #page-loader{background:#f4efe3}

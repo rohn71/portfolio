@@ -3,7 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b1424" />
+    <meta name="theme-color" content="#000f1d" />
+    <script>
+      // light or dark before the first paint, so the page never flashes the wrong one:
+      // the visitor's own choice if they made one, otherwise their local time of day
+      // (light 6:00-18:00, dark at night). Keep in step with src/components/ModeToggle.js
+      (function () {
+        var mode;
+        try { mode = localStorage.getItem('portfolio-mode'); } catch (e) {}
+        if (mode !== 'light' && mode !== 'dark') {
+          var h = new Date().getHours();
+          mode = h >= 6 && h < 18 ? 'light' : 'dark';
+        }
+        var root = document.documentElement;
+        if (mode === 'light') root.setAttribute('data-mode', 'light');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'light' ? '#f4efe3' : '#000f1d');
+      })();
+    </script>
     <meta name="description" content="Rohhun Laiju — Software Engineer Portfolio" />
     <title>Rohhun Laiju</title>
     <link rel="stylesheet" href="%PUBLIC_URL%/loader.css" />
