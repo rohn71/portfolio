@@ -107,7 +107,6 @@ export default function ObeseName({ text, containerRef }) {
               </svg>
             ) : null
           )}
-          {wi === words.length - 1 && <i className="obese-dot" />}
         </span>
       ))}
     </span>

@@ -26,12 +26,3 @@
 .obese-face {
 	fill: currentColor;
 }
-
-.obese-dot {
-	display: block;
-	width: calc(var(--gh) * 0.17);
-	height: calc(var(--gh) * 0.17);
-	margin-left: calc(var(--gh) * 0.03);
-	border-radius: 30%;
-	background: var(--name, var(--accent));
-}

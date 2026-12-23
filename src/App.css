@@ -27,7 +27,7 @@
   --page-line:        var(--line);
   --page-line-strong: var(--line-strong);
 
-  --name:       var(--accent);           /* the name on the card (and its full stop) */
+  --name:       var(--accent);           /* the name on the card */
   --logo:       var(--accent);
   --nav-bg:     rgb(0 30 54 / 0.85);
   --edge:       #000d18;               /* the thin edge under raised tiles */
@@ -164,7 +164,7 @@ section {
 ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 
-/* the gold full stop after headings, echoing the one after the name */
+/* the gold full stop after headings */
 .accent-dot { color: var(--accent); }
 
 /* the page around the card reads the page colours (they differ on a light table) */
