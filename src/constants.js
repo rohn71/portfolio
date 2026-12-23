@@ -37,10 +37,10 @@ export const CARD_NO          = `${CARD_NUMBER} · ${new Date().getFullYear()}`;
 export const PROFILE_IMAGE_PATH = '/images/profile.jpg';
 
 export const BIO_PARAGRAPHS = [
-  `Hey, I'm Rohhun. I build things on the web. Mostly React, mostly at the intersection of AI and identity. I'm part of the AI Agents & Marketplace team at Ping Identity, where I grew from intern to full-time engineer, and I've been figuring things out ever since.`,
-  `I work across the full stack: React and JavaScript/TypeScript on the frontend, Node.js on the backend. Right now I'm leaning harder into backend and AI, and I'm always looking for more to explore.`,
-  `When I'm not at a keyboard, I'm playing FIFA, out on a badminton court, or riding my bike.`,
-  ` Based in Bangalore.`,
+  `Hey, I'm Rohhun. I'm a software engineer at Ping Identity, where I help AI agents prove they are who they say they are. Think of it as being a bouncer, but for robots.`,
+  `I joined as an intern in 2024 and somehow they kept me. I hop between backend and frontend, and I'm happiest when an idea makes it all the way to the screen.`,
+  `These days I'm spending a lot of time on the tennis court, learning the game. When I'm not there, it's badminton, FIFA, my bike, or a bit of graphic design.`,
+  `Based in Bangalore.`,
 ];
 
 // ─── Skills ───────────────────────────────────────────────────────────────────
@@ -80,18 +80,18 @@ export const EXPERIENCE_TIMELINE = [
         role: 'Software Engineer II',
         period: 'April 2026 – Present',
         points: [
-          'Wrote the initial design for OAuth Runtime Audit Logs and presented it to the Architecture Council. Then built 6 of the team’s 15 runtime events, covering Token Exchange and CIBA, across 3 services: the OAuth server, the audit translators and event subscription. Merged translation for all 4 OAuth grant types into a single shared Kafka consumer, with webhook delivery behind feature flags.',
-          'Extended the webhook-subscription UI with grouped token and authorization event filters for OAuth grant types. Added Playwright E2E tests and fixed flaky selectors and a Jest CI memory failure.',
+          'Designed OAuth Runtime Audit Logs and presented it to the Architecture Council, then built 6 of its 15 runtime events (Token Exchange, CIBA) across 3 services, with all 4 grant types flowing through one shared Kafka consumer.',
+          'Added grouped token and authorization event filters to the webhook-subscription UI, backed by Playwright E2E tests.',
         ],
       },
       {
         role: 'Software Engineer I',
         period: 'June 2024 – March 2026',
         points: [
-          'Built the AI Agents console frontend from scratch as one of 2 engineers on the ID4AI team, including the credential-rotation UI.',
-          'Built the React/Astro frontend for a new enterprise marketplace from scratch as one of 4 engineers. It now serves 1,600+ listings from 150+ partners. Also contributed to the Node.js tagging and analytics pipelines.',
-          'Built a Lexical rich-text editor with WYSIWYG and Markdown-preview modes for the Sales Engineers who manage marketplace content. Its resource-upload flow configures itself for each of 5 catalog types.',
-          'Set up the team’s frontend testing from zero with Playwright E2E and Jest, giving the codebase a regression safety net as it grew.',
+          'Built the AI Agents console frontend from scratch as one of 2 engineers, including the credential-rotation UI.',
+          'Built the React/Astro frontend of a new enterprise marketplace, now serving 1,600+ listings from 150+ partners.',
+          'Built a Lexical rich-text editor with WYSIWYG and Markdown modes for managing marketplace content.',
+          'Set up the team’s frontend testing from zero with Playwright E2E and Jest.',
         ],
       },
       {

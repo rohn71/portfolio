@@ -4,8 +4,7 @@ import ObeseTitle from '../obese/ObeseTitle';
 import './AboutBack.css';
 
 const FACTS = [
-  { num: '1.5 yrs', label: 'experience' },
-  { num: '3+', label: 'hackathons' },
+  { num: '2.5+ yrs', label: 'experience' },
 ];
 
 /** Back of the card in the About pose: blob-framed photo popping off the left edge + bio. */
