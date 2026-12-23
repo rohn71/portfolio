@@ -29,6 +29,11 @@
 	transform-style: preserve-3d;
 }
 
+/* The raised layers stand off the card by --raise (CardStage: 1 facing you, 0 as the card
+   turns), so the tilt has depth but a flip shows one solid card, never separate slabs.
+   Flat, they keep hairline offsets so they still stack in order: shadow, card, foil,
+   plate, name. */
+
 /* soft shadow that slides opposite the tilt (a filter here would flatten the 3D) */
 .hero-card::before {
 	content: '';
@@ -37,7 +42,7 @@
 	border-radius: 14px;
 	background: var(--shadow-hero);
 	filter: blur(18px);
-	transform: translate3d(calc(var(--ry) * -18px), calc(var(--rx) * 14px + 16px), -40px);
+	transform: translate3d(calc(var(--ry) * -18px), calc(var(--rx) * 14px + 16px), calc(-1px - 39px * var(--raise, 1)));
 	pointer-events: none;
 }
 
@@ -61,7 +66,7 @@
 		);
 	background-size: 100% 100%, 260% 260%;
 	background-position: 0 0, var(--mx) var(--my);
-	transform: translateZ(12px);
+	transform: translateZ(calc(0.2px + 11.8px * var(--raise, 1)));
 	mix-blend-mode: screen;
 }
 
@@ -123,7 +128,7 @@
 		inset 0 1px 0 var(--plate-light),
 		inset 0 -2px 0 var(--edge),
 		0 10px 22px var(--shadow-soft);
-	transform: translateZ(14px);
+	transform: translateZ(calc(0.4px + 13.6px * var(--raise, 1)));
 	transform-style: preserve-3d;
 	/* the name is sized from the plate itself (below), so it fills it edge to edge */
 	container-type: inline-size;
@@ -212,7 +217,7 @@
 	margin: 0;
 	font-size: 1rem;
 	line-height: 0;
-	transform: translateZ(28px);
+	transform: translateZ(calc(0.2px + 27.8px * var(--raise, 1)));   /* off the plate, which is itself raised */
 	transform-style: preserve-3d;
 	/* lands after the card has been dealt in */
 	opacity: 1;

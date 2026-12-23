@@ -120,10 +120,6 @@
 .card-face--back {
 	border-radius: var(--r-lg);
 	background-color: var(--surface);
-	background-image: none;
-	background-repeat: no-repeat;
-	background-size: cover;
-	background-position: center;
 	border: 1px solid var(--line);
 	box-shadow: 0 30px 60px var(--shadow-card);
 }
@@ -162,11 +158,54 @@
 }
 
 /* each section's print, faded in from where the doodle edge of the card has turned to
-   (PRINT_SIDES in CardStage.js) */
-.card-face--back.card-face--about { background-image: var(--print-about, none); }
-.card-face--back.card-face--skills { background-image: var(--print-skills, none); }
-.card-face--back.card-face--resume { background-image: var(--print-resume, none); }
-.card-face--back.card-face--connect { background-image: var(--print-connect, none); }
+   (PRINT_SIDES in CardStage.js). It is a layer of its own, not the face's background, so
+   its strength can follow the scroll (CardStage sets its opacity: the Resume → Connect
+   hand-over fades one print out and the next in, instead of swapping them) */
+.card-print {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: center;
+	pointer-events: none;
+	will-change: opacity;
+}
+
+.card-face--about .card-print { background-image: var(--print-about, none); }
+.card-face--skills .card-print { background-image: var(--print-skills, none); }
+.card-face--resume .card-print { background-image: var(--print-resume, none); }
+.card-face--connect .card-print { background-image: var(--print-connect, none); }
+
+/* the light that passes over the card as Connect's print arrives: a soft diagonal band,
+   slid across by transform (--x, from CardStage), brightest mid-sweep (its opacity) */
+.card-sheen {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.card-sheen::before {
+	content: '';
+	position: absolute;
+	top: -20%;
+	bottom: -20%;
+	left: 0;
+	width: 55%;
+	background: linear-gradient(
+		100deg,
+		transparent 0%,
+		color-mix(in srgb, var(--text) 4%, transparent) 30%,
+		color-mix(in srgb, var(--text) 9%, transparent) 50%,
+		color-mix(in srgb, var(--text) 4%, transparent) 70%,
+		transparent 100%
+	);
+	transform: translate3d(var(--x, -70%), 0, 0) skewX(-12deg);
+	will-change: transform;
+}
 
 /* ── hero: line + buttons under the card ── */
 .hero-extras {

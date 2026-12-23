@@ -6,8 +6,8 @@ import ResumeBack from './ResumeBack';
 import ConnectBack from './ConnectBack';
 import ConnectPanel from './ConnectPanel';
 import { gsap, ScrollTrigger, jumpToY } from '../../lib/smoothScroll';
-import { printDoodle } from '../../lib/doodle';
-import { printImage } from '../../lib/imagePrint';
+import { DOODLE_DEFAULTS, printDoodle } from '../../lib/doodle';
+import { IMAGE_PRINT_DEFAULTS, printImage } from '../../lib/imagePrint';
 import { CARD_NO } from '../../constants';
 import './CardStage.css';
 // A borrowed line-art image for the card's print, local only (git-ignored) until its
@@ -102,11 +102,15 @@ export const cardDirector = { jump: null };
  * flip with a quarter turn takes it to the top (Skills); the half turn to the bottom
  * (Resume); the quarter turn back to landscape to the left (Connect). Phones don't turn on
  * the way to Skills, so it stays on the left until Connect turns it to the top.
- * Each entry: [card shape, the side the print starts from].
+ * Each entry: [card shape, the side the print starts from, how strong its ink is, and
+ * optionally how far across the card it reaches before it has faded out].
+ * Skills and Resume are full of chips and text to read, so their print is fainter there;
+ * the Resume's long timeline gets only a band of it, 40% of the card from its edge.
  */
+const QUIET = 0.6;
 const PRINT_SIDES = {
-  desktop: { hero: ['L', 'right'], about: ['L', 'left'], skills: ['P', 'top'], resume: ['P', 'bottom'], connect: ['L', 'left'] },
-  phone: { hero: ['P', 'right'], about: ['P', 'left'], skills: ['P', 'left'], resume: ['P', 'left'], connect: ['L', 'top'] },
+  desktop: { hero: ['L', 'right', 1], about: ['L', 'left', 1], skills: ['P', 'top', QUIET], resume: ['P', 'bottom', QUIET, 0.4], connect: ['L', 'left', 1] },
+  phone: { hero: ['P', 'right', 1], about: ['P', 'left', 1], skills: ['P', 'left', QUIET], resume: ['P', 'left', QUIET, 0.4], connect: ['L', 'top', 1] },
 };
 
 const CONNECT_PEEK = 108; // how much of the footer card shows at the bottom
@@ -272,6 +276,8 @@ export default function CardStage({ onNavigate }) {
   const fitRef = useRef({ mode: 'inner', k: 1, h: 0 }); // how the resume sits on the card
   const frontInnerRef = useRef(null); // each face's content, laid out at its settled size
   const backInnerRef = useRef(null);
+  const printRef = useRef(null);      // the back's print, as its own layer (its strength follows the scroll)
+  const sheenRef = useRef(null);      // a band of light that passes over the card as Connect's print arrives
   const tiltKRef = useRef(1);
   const leanRef = useRef({ nx: 0, ny: 0 });
   const [face, setFace] = useState('hero');
@@ -293,11 +299,15 @@ export default function CardStage({ onNavigate }) {
       // one image per distinct shape and side; the portrait ones are drawn larger: those
       // cards are zoomed in
       const jobs = {};
-      for (const [shape, side] of Object.values(sides)) {
-        const key = `${shape}-${side}`;
+      const keyOf = ([shape, side, ink, reach]) => `${shape}-${side}-${ink}-${reach ?? ''}`;
+      for (const entry of Object.values(sides)) {
+        const [shape, side, ink, reach] = entry;
+        const key = keyOf(entry);
         if (jobs[key]) continue;
         const [w, h] = shape === 'L' ? [1400, 1000] : [1500, 2100];
-        jobs[key] = printImage(EXTERNAL_PRINT, w, h, { side }).then((u) => u || printDoodle(w, h, { side }));
+        const far = reach ? { reach } : {};
+        jobs[key] = printImage(EXTERNAL_PRINT, w, h, { side, alpha: IMAGE_PRINT_DEFAULTS.alpha * ink, ...far })
+          .then((u) => u || printDoodle(w, h, { side, alpha: DOODLE_DEFAULTS.alpha * ink, ...far }));
       }
       const keys = Object.keys(jobs);
       Promise.all(keys.map((k) => jobs[k])).then((made) => {
@@ -305,7 +315,7 @@ export default function CardStage({ onNavigate }) {
         if (!alive || isPhone(window.innerWidth) !== phone) { made.forEach((u) => u && URL.revokeObjectURL(u)); return; }
         const old = urls;
         urls = made;
-        setPrints(Object.fromEntries(Object.entries(sides).map(([id, [shape, side]]) => [id, byKey[`${shape}-${side}`]])));
+        setPrints(Object.fromEntries(Object.entries(sides).map(([id, entry]) => [id, byKey[keyOf(entry)]])));
         old.forEach((u) => u && URL.revokeObjectURL(u));
       });
     };
@@ -359,6 +369,10 @@ export default function CardStage({ onNavigate }) {
 
       // the stage furthest along wins; each sets the pose, the flip and the face shown
       let p, flip = 'none', shown;
+      // how far the hero face's raised layers (name, plate, foil) stand off the card: fully
+      // when it faces you, folding flat as it turns, so edge-on it's one solid card
+      let lift = 1;
+      const fold = (deg) => { const t = Math.min(1, Math.max(0, 1 - deg / 50)); return t * t * (3 - 2 * t); };
       if (g.slide > 0) {
         p = mix(connect.center, connect.bottom, g.slide); shown = 'connect';
       } else if (g.shrink2 > 0) {
@@ -395,6 +409,7 @@ export default function CardStage({ onNavigate }) {
         p = mix(hero, about, g.morph);
         flip = `rotateY(${a > 90 ? 180 - a : -a}deg)`;
         shown = a > 90 ? 'about' : 'hero';
+        lift = fold(a);
       }
       // a nav jump across sections: one transition straight from where the card was to the
       // target section's settled pose. It zooms and moves (by centre and zoom, so the box can
@@ -418,6 +433,8 @@ export default function CardStage({ onNavigate }) {
         };
         flip = `rotateX(${sign * (first ? a : a - 180)}deg)`;
         shown = first ? direct.face0 : direct.id;
+        // into the hero, the face comes up flat and lifts as it settles
+        lift = fold(first ? a : 180 - a);
       }
       last = { p, shown };
       flipper.style.transform = flip;
@@ -427,6 +444,7 @@ export default function CardStage({ onNavigate }) {
       pose.style.height = `${p.h}px`;
       pose.style.setProperty('--card-h', `${p.h}px`);
       pose.style.setProperty('--card-rx', p.rx.toFixed(2));
+      pose.style.setProperty('--raise', lift.toFixed(3));
       pose.style.setProperty('--bleed', `${(p.bleed / p.scale).toFixed(1)}px`); // in the card's own units
 
       // each face's content is laid out at the size its section's card is seen at once
@@ -464,6 +482,33 @@ export default function CardStage({ onNavigate }) {
       tiltKRef.current = 1 - progress.flip;
       if (tiltRef.current) writeLean(tiltRef.current, leanRef.current, tiltKRef.current);
       setFace(shown);
+
+      // ── the print's hand-over from Resume to Connect ──
+      // The two prints differ (a faint band at the Resume's foot; Connect's along its edge),
+      // so swapping them reads as a pop. Instead the Resume's print fades out as the card
+      // zooms out, the face swaps while no print shows, and Connect's arrives during the
+      // quarter turn behind a band of light sweeping across the card, as if the turning
+      // card caught the light. Driven by the scroll, so it is smooth at any speed and runs
+      // backwards too. Only opacity and transform change: no repaints.
+      const ease = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+      let printA = 1, sweep = -1;
+      if (!direct) {
+        // Connect's print arrives across the quarter turn and the zoom after it (their
+        // shares of the transition, from STEPS), so the light has room to travel
+        const [, turnShare] = STEPS.connect[1], [, settleShare] = STEPS.connect[2];
+        const arrive = (g.turn * turnShare + g.shrink2 * settleShare) / (turnShare + settleShare);
+        if (g.slide > 0) printA = 1;
+        else if (g.turn > 0) { printA = ease((arrive - 0.1) / 0.75); sweep = arrive; }
+        else if (g.shrink > 0) printA = 1 - ease(g.shrink);
+      }
+      if (printRef.current) printRef.current.style.opacity = printA.toFixed(3);
+      const sheen = sheenRef.current;
+      if (sheen) {
+        const on = sweep > 0 && sweep < 1;
+        sheen.style.opacity = on ? Math.sin(Math.PI * sweep).toFixed(3) : '0';
+        // in the band's own widths (it is 55% of the card): from just off the left edge to just off the right
+        if (on) sheen.style.setProperty('--x', `${(-110 + 300 * ease(sweep)).toFixed(1)}%`);
+      }
 
       // ── reveal once the card has settled in a pose ──
       let reveal = '';
@@ -678,6 +723,8 @@ export default function CardStage({ onNavigate }) {
               className={`card-face card-face--back card-face--${face}${face !== 'hero' ? ' is-shown' : ''}`}
               data-card-no={CARD_NO}
             >
+              <div className="card-print" ref={printRef} aria-hidden="true" />
+              <div className="card-sheen" ref={sheenRef} aria-hidden="true" />
               <div className={`card-face-inner card-face-inner--${face}`} ref={backInnerRef}>
                 {face === 'about' && <AboutBack revealed={revealed === 'about'} />}
                 {face === 'skills' && <SkillsBack revealed={revealed === 'skills'} />}
