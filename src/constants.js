@@ -80,17 +80,18 @@ export const EXPERIENCE_TIMELINE = [
         role: 'Software Engineer II',
         period: 'April 2026 – Present',
         points: [
-          // 'Worked on OAuth 2.0 Token Exchange by introducing an opt-in configuration flag across app-management backend and Authorization Server, enforcing group-membership policies at token issuance with supporting audit events, without new APIs or data stores.',
-          'Delivered AI Agent licensing enforcement using dynamic capability checks to hide/disable unlicensed actions, plus contextual upgrade prompts and a Contact Sales CTA for upsell support.',
+          'Wrote the initial design for OAuth Runtime Audit Logs and presented it to the Architecture Council. Then built 6 of the team’s 15 runtime events, covering Token Exchange and CIBA, across 3 services: the OAuth server, the audit translators and event subscription. Merged translation for all 4 OAuth grant types into a single shared Kafka consumer, with webhook delivery behind feature flags.',
+          'Extended the webhook-subscription UI with grouped token and authorization event filters for OAuth grant types. Added Playwright E2E tests and fixed flaky selectors and a Jest CI memory failure.',
         ],
       },
       {
         role: 'Software Engineer I',
         period: 'June 2024 – March 2026',
         points: [
-          'Co-architected and launched a new enterprise marketplace from scratch in a 4-person team, leading the React/Astro frontend and contributing to Node.js tagging and analytics pipelines.',
-          'Designed and shipped a production-grade Lexical rich-text editor with dual-mode architecture (WYSIWYG + Markdown preview) and dynamic resource-upload workflows auto-configured by catalog type.',
-          'Spearheaded frontend development from scratch for the AI Agents console, integrating credential-rotation pipelines within the shared platform ecosystem.',
+          'Built the AI Agents console frontend from scratch as one of 2 engineers on the ID4AI team, including the credential-rotation UI.',
+          'Built the React/Astro frontend for a new enterprise marketplace from scratch as one of 4 engineers. It now serves 1,600+ listings from 150+ partners. Also contributed to the Node.js tagging and analytics pipelines.',
+          'Built a Lexical rich-text editor with WYSIWYG and Markdown-preview modes for the Sales Engineers who manage marketplace content. Its resource-upload flow configures itself for each of 5 catalog types.',
+          'Set up the team’s frontend testing from zero with Playwright E2E and Jest, giving the codebase a regression safety net as it grew.',
         ],
       },
       {
