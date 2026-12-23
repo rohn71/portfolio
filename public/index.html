@@ -6,15 +6,14 @@
     <meta name="theme-color" content="#000f1d" />
     <script>
       // light or dark before the first paint, so the page never flashes the wrong one:
-      // the visitor's own choice if they made one, otherwise their local time of day
-      // (light 6:00-18:00, dark at night). Keep in step with src/components/ModeToggle.js
+      // the visitor's local time of day (light 6:00-18:00, dark at night). The toggle
+      // changes it for this visit only; nothing is remembered.
+      // Keep the hours in step with src/components/ModeToggle.js
       (function () {
-        var mode;
-        try { mode = localStorage.getItem('portfolio-mode'); } catch (e) {}
-        if (mode !== 'light' && mode !== 'dark') {
-          var h = new Date().getHours();
-          mode = h >= 6 && h < 18 ? 'light' : 'dark';
-        }
+        var h = new Date().getHours();
+        var mode = h >= 6 && h < 18 ? 'light' : 'dark';
+        // an earlier version remembered the choice; clear it so it can't linger
+        try { localStorage.removeItem('portfolio-mode'); } catch (e) {}
         var root = document.documentElement;
         if (mode === 'light') root.setAttribute('data-mode', 'light');
         var meta = document.querySelector('meta[name="theme-color"]');

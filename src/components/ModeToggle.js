@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './ModeToggle.css';
 
-const KEY = 'portfolio-mode';
 const PAGE = { dark: '#000f1d', light: '#f4efe3' }; // the page colour, for the browser's UI
 
 const current = () => (document.documentElement.dataset.mode === 'light' ? 'light' : 'dark');
@@ -20,21 +19,18 @@ const byClock = () => {
   return h >= DAY_START && h < DAY_END ? 'light' : 'dark';
 };
 
-const saved = () => {
-  try { return localStorage.getItem(KEY); } catch { return null; } // storage blocked: use the clock
-};
-
 /**
- * Light / dark. The first mode is set before paint by the script in index.html (the
- * visitor's saved choice, otherwise the time of day); this button switches it and remembers
- * it. Until the visitor chooses, an open page follows the clock across dawn and dusk.
+ * Light / dark. Every visit starts from the time of day (set before paint by the script in
+ * index.html); this button switches it for the visit, and nothing is remembered. Until the
+ * visitor switches, an open page follows the clock across dawn and dusk.
  */
 export default function ModeToggle() {
   const [mode, setMode] = useState(current);
+  const chosen = useRef(false); // the visitor switched it during this visit
 
   useEffect(() => {
     const follow = () => {
-      if (saved()) return;
+      if (chosen.current) return;
       const next = byClock();
       if (next !== current()) { apply(next); setMode(next); }
     };
@@ -47,7 +43,7 @@ export default function ModeToggle() {
     const next = mode === 'light' ? 'dark' : 'light';
     apply(next);
     setMode(next);
-    try { localStorage.setItem(KEY, next); } catch { /* private mode: it still switches */ }
+    chosen.current = true;
   };
 
   const toLight = mode === 'dark';
