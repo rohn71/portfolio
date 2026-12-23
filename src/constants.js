@@ -13,11 +13,13 @@ import {
   SiMongodb,
   SiMysql,
   SiNodedotjs,
+  SiPython,
   SiReact,
   SiRedux,
   SiSass,
   SiTypescript,
 } from 'react-icons/si';
+import { TbBrandOauth } from 'react-icons/tb';
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
@@ -60,6 +62,8 @@ export const SKILL_TILES = [
   { name: 'Jest',         Icon: SiJest,              color: '#d8a0ff', url: 'https://jestjs.io' },
   { name: 'IAM',          Icon: RiShieldKeyholeLine, color: '#74b7ff', url: 'https://oauth.net' },
   { name: 'Git',          Icon: SiGit,               color: '#f05133', url: 'https://git-scm.com' },
+  { name: 'Python',       Icon: SiPython,            color: '#3776ab', url: 'https://www.python.org' },
+  { name: 'OAuth 2.0',    Icon: TbBrandOauth,        color: '#eb5424', url: 'https://oauth.net/2/' },
 ];
 
 // ─── Resume ───────────────────────────────────────────────────────────────────

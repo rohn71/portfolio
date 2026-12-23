@@ -50,111 +50,120 @@
 }
 
 .skill-list > li {
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--stand: rotateX(calc(var(--card-rx, 0) * -1deg));   /* upright on the tilted card */
 	position: relative;
 }
 
-/* contact shadow: lies flat on the card under each pill, grows as the pill lifts */
-.skill-list > li::after {
+/* Every chip is two upright pieces standing on the card, like a keycap on its switch:
+   the base (li::before, the dark edge) stays put, and the face (the link) rises off it, so
+   the edge you see grows as it lifts. Under both, a contact shadow on the card. Only
+   transform and opacity ever animate, so it all runs on the compositor. */
+
+/* the base: the chip's side wall, peeking out below the face */
+.skill-list > li::before {
 	content: '';
 	position: absolute;
-	left: 8%;
-	right: 8%;
-	bottom: -6px;
-	height: 12px;
-	border-radius: 50%;
-	background: radial-gradient(closest-side, var(--shadow-lift), transparent);
-	transform: translateZ(0);
-	transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.25s ease;
+	inset: 0;
+	border-radius: 999px;
+	background: var(--edge);
+	transform-origin: 50% 100%;
+	transform: var(--stand) translate3d(0, 5px, 0);
 	pointer-events: none;
 }
 
-/* the pill: stands upright on the tilted card (rotated back by the card's tilt,
-   --card-rx from the card stage), with a thick edge underneath like a keycap */
+/* contact shadow: lies flat on the card under each chip. The higher the chip, the wider
+   and fainter it gets; pressed close, it tightens and darkens */
+.skill-list > li::after {
+	content: '';
+	position: absolute;
+	left: 6%;
+	right: 6%;
+	bottom: -9px;
+	height: 14px;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, var(--shadow-lift), transparent);
+	opacity: 0.85;
+	transform: translateZ(0);
+	transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+	pointer-events: none;
+}
+
+/* the face */
 .skill-chip {
-	--lift: 0px;   /* how far it floats off the card */
-	--depth: 5px;  /* how thick its edge looks */
 	position: relative;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.55rem;
-	min-height: 44px;
-	padding: 0 1.05rem;
+	gap: 0.6rem;
+	min-height: 48px;
+	padding: 0 1.15rem;
 	border-radius: 999px;
 	border: 1px solid var(--line-strong);
 	background: var(--surface-2);
 	color: var(--text);
-	font-size: var(--fs-base);
+	font-size: calc(var(--fs-base) * 1.1);
 	font-weight: 500;
 	text-decoration: none;
 	white-space: nowrap;
+	/* light catching the top edge: static, never animated */
+	box-shadow: inset 0 1px 0 var(--plate-light);
 	transform-origin: 50% 100%;
-	transform:
-		rotateX(calc(var(--card-rx, 0) * -1deg))
-		translate3d(0, calc(var(--lift) * -1), 0);
-	box-shadow:
-		inset 0 1px 0 var(--plate-light),
-		0 var(--depth) 0 var(--edge),
-		0 calc(var(--depth) + 6px) 14px var(--shadow-soft);
+	transform: var(--stand) translate3d(0, 0, 0) scale(1);
+	/* leaving: a little quicker than arriving */
 	transition:
-		background-color 0.2s ease,
-		border-color 0.2s ease,
-		color 0.2s ease,
-		--lift 0.25s cubic-bezier(0.23, 1, 0.32, 1),
-		--depth 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+		transform 180ms var(--ease-out),
+		background-color 150ms ease,
+		border-color 150ms ease,
+		color 150ms ease;
 }
 
 .skill-chip-icon {
-	font-size: 1.15rem;
+	font-size: 1.265rem;
 	flex: none;
 }
 
-/* hover / keyboard focus: the pill rises off the card, its edge and shadow grow */
+/* hover / keyboard focus: the face rises off its base and warms to gold */
 .skill-chip:focus-visible {
-	--lift: 6px;
-	--depth: 8px;
+	transform: var(--stand) translate3d(0, -6px, 0) scale(1);
 	background: var(--accent);
 	border-color: var(--accent);
 	color: var(--on-accent);
+	transition-duration: 220ms, 150ms, 150ms, 150ms;
 }
 
 .skill-list > li:has(.skill-chip:focus-visible)::after {
-	transform: scale(1.15);
-	opacity: 0.7;
+	transform: translateZ(0) scale(1.2, 1.3);
+	opacity: 0.55;
+	transition-duration: 220ms;
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.skill-chip:hover {
-		--lift: 6px;
-		--depth: 8px;
+		transform: var(--stand) translate3d(0, -6px, 0) scale(1);
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--on-accent);
+		transition-duration: 220ms, 150ms, 150ms, 150ms;
 	}
 
 	.skill-list > li:hover::after {
-		transform: scale(1.15);
-		opacity: 0.7;
+		transform: translateZ(0) scale(1.2, 1.3);
+		opacity: 0.55;
+		transition-duration: 220ms;
 	}
 }
 
-/* press: pushed down into the card like a key */
+/* press: the face goes down onto its base and gives a little under the finger; fast in,
+   and it springs back up at the hover speed on release */
 .skill-chip:active {
-	--lift: -1px;
-	--depth: 2px;
-	transition-duration: 0.08s;
+	transform: var(--stand) translate3d(0, 1px, 0) scale(0.97);   /* any further sinks it into the card */
+	transition-duration: 100ms, 150ms, 150ms, 150ms;
 }
 
-/* lift and depth animate smoothly where the browser supports typed custom properties */
-@property --lift {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 0px;
-}
-
-@property --depth {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 5px;
+.skill-list > li:has(.skill-chip:active)::after {
+	transform: translateZ(0) scale(0.92, 0.8);
+	opacity: 1;
+	transition-duration: 100ms;
 }
 
 /* ── reveal once the card has settled: pills pop up one after another ── */
@@ -201,10 +210,16 @@
 	}
 
 	.skill-chip {
+		/* phones keep the smaller chip: the card can't grow, and 10% more wraps the kit
+		   past its bottom edge */
 		min-height: 40px;
 		padding: 0 0.8rem;
 		font-size: var(--fs-sm);
 		gap: 0.45rem;
+	}
+
+	.skill-chip-icon {
+		font-size: 1.15rem;
 	}
 
 	.skill-list {
@@ -212,12 +227,20 @@
 	}
 }
 
+/* reduced motion: no travel; the chip changes colour in place, and the reveal just fades */
 @media (prefers-reduced-motion: reduce) {
 	.skills-head,
 	.skill-group-name,
 	.skill-list > li,
-	.skill-list > li::after,
-	.skill-chip {
+	.skill-list > li::after {
 		transition: none;
+	}
+
+	.skill-chip,
+	.skill-chip:hover,
+	.skill-chip:focus-visible,
+	.skill-chip:active {
+		transform: var(--stand);
+		transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 	}
 }

@@ -6,8 +6,8 @@ import './SkillsBack.css';
 // skills grouped by where they sit in the stack (names must match SKILL_TILES)
 const GROUPS = [
   { name: 'Frontend', items: ['React', 'JavaScript', 'TypeScript', 'Redux', 'CSS3', 'SCSS'] },
-  { name: 'Backend', items: ['Node.js', 'Express', 'MongoDB', 'MySQL', 'Java'] },
-  { name: 'Tooling and identity', items: ['Docker', 'Git', 'Git / GitHub', 'Jest', 'IAM'] },
+  { name: 'Backend', items: ['Node.js', 'Express', 'Python', 'Java', 'MongoDB', 'MySQL'] },
+  { name: 'Tooling and identity', items: ['Docker', 'Git', 'Git / GitHub', 'Jest', 'IAM', 'OAuth 2.0'] },
 ];
 
 const BY_NAME = Object.fromEntries(SKILL_TILES.map((s) => [s.name, s]));
