@@ -4,3 +4,10 @@ build
 
 # a borrowed card print, used locally only until its rights are cleared
 public/images/card-print-external.jpg
+
+# local only: OS and editor files, and agent tooling
+.DS_Store
+.idea/
+.agents/
+.claude/
+skills-lock.json
