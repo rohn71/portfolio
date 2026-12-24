@@ -243,6 +243,34 @@
 	}
 }
 
+/* phones and portrait tablets: grouped and centred. The greeting leaves the top row to sit on
+   the name, and greeting, name and stats make one block, centred between the card number
+   above and the footer row below; the room around it is breathing space, not gaps */
+@media (max-width: 900px) {
+	.hero-row--top {
+		display: contents;   /* its two pieces become the card's own rows */
+	}
+
+	.hero-no {
+		order: -1;
+		align-self: flex-end;
+	}
+
+	.hero-hello {
+		margin-top: auto;
+		margin-bottom: clamp(1.3rem, 5.6vw, 1.8rem);   /* a little above the name */
+	}
+
+	.hero-plate {
+		margin-top: 0;
+	}
+
+	.hero-stats {
+		margin-top: clamp(2.3rem, 9.6vw, 3.1rem);       /* and the stats a little below it */
+		margin-bottom: auto;
+	}
+}
+
 /* ── under the card: the two buttons ── */
 .hero-ctas {
 	display: flex;
