@@ -55,115 +55,106 @@
 	position: relative;
 }
 
-/* Every chip is two upright pieces standing on the card, like a keycap on its switch:
-   the base (li::before, the dark edge) stays put, and the face (the link) rises off it, so
-   the edge you see grows as it lifts. Under both, a contact shadow on the card. Only
-   transform and opacity ever animate, so it all runs on the compositor. */
-
-/* the base: the chip's side wall, peeking out below the face */
-.skill-list > li::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	border-radius: 999px;
-	background: var(--edge);
-	transform-origin: 50% 100%;
-	transform: var(--stand) translate3d(0, 5px, 0);
-	pointer-events: none;
-}
-
-/* contact shadow: lies flat on the card under each chip. The higher the chip, the wider
-   and fainter it gets; pressed close, it tightens and darkens */
+/* the chip's contact shadow: lying flat on the card under it. The chip floats a few pixels
+   above it, so it reads as raised off the card; the higher it goes the wider and softer the
+   shadow, and pressed down it tightens. Only transform and opacity move. */
 .skill-list > li::after {
 	content: '';
 	position: absolute;
-	left: 6%;
-	right: 6%;
-	bottom: -9px;
+	left: 8%;
+	right: 8%;
+	bottom: -10px;
 	height: 14px;
 	border-radius: 50%;
-	background: radial-gradient(closest-side, var(--shadow-lift), transparent);
-	opacity: 0.85;
+	background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+	opacity: 0.9;
 	transform: translateZ(0);
-	transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+	transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
 	pointer-events: none;
 }
 
-/* the face */
+/* The chip is made of the same material as the nav and the light/dark toggle: a slightly
+   navy pill with a hairline edge and a soft drop shadow (solid rather than see-through, and
+   its label full white rather than the nav's muted grey, so the chips read crisply on the
+   card). (The nav's fill turns light on a light page; the
+   chips sit on the card, which stays navy, so they take the card's raised navy instead.)
+   Hover brightens the label and the edge, as on the nav and the toggle; a press gives a
+   little under the finger. It stands upright on the tilted card (--stand), facing you.
+   On hover it takes on its logo's colour (--brand, from SKILL_TILES): the icon in it, the
+   edge and a faint wash of the fill; the label stays white, so it always reads. */
 .skill-chip {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
-	min-height: 48px;
-	padding: 0 1.15rem;
+	gap: 0.57rem;
+	min-height: 46px;
+	padding: 0 1.09rem;
 	border-radius: 999px;
 	border: 1px solid var(--line-strong);
+	/* solid, so the card's print doesn't wash through and dull it */
 	background: var(--surface-2);
+	/* light along the top edge (it's raised: the edge catches the light) and the nav's soft drop */
+	box-shadow:
+		inset 0 1px 0 var(--plate-light),
+		0 8px 24px var(--shadow-soft);
 	color: var(--text);
-	font-size: calc(var(--fs-base) * 1.1);
-	font-weight: 500;
+	font: 500 calc(var(--fs-base) * 1.045) / 1 var(--font-sans);
 	text-decoration: none;
 	white-space: nowrap;
-	/* light catching the top edge: static, never animated */
-	box-shadow: inset 0 1px 0 var(--plate-light);
 	transform-origin: 50% 100%;
-	transform: var(--stand) translate3d(0, 0, 0) scale(1);
-	/* leaving: a little quicker than arriving */
+	transform: var(--stand) translate3d(0, -4px, 0) scale(1);   /* raised a little off the card */
+	/* the nav's and the toggle's timing: colour eases, the press answers at once */
 	transition:
-		transform 180ms var(--ease-out),
-		background-color 150ms ease,
-		border-color 150ms ease,
-		color 150ms ease;
+		color 0.2s ease,
+		border-color 0.2s ease,
+		background-color 0.2s ease,
+		transform 160ms var(--ease-out);
 }
 
 .skill-chip-icon {
-	font-size: 1.265rem;
+	font-size: 1.2rem;
 	flex: none;
+	/* a touch softer than the name, so the name leads */
+	color: color-mix(in srgb, var(--text) 80%, transparent);
+	transition: color 0.2s ease;
 }
 
-/* hover / keyboard focus: the face rises off its base and warms to gold */
-.skill-chip:focus-visible {
-	transform: var(--stand) translate3d(0, -6px, 0) scale(1);
-	background: var(--accent);
-	border-color: var(--accent);
-	color: var(--on-accent);
-	transition-duration: 220ms, 150ms, 150ms, 150ms;
-}
-
-.skill-list > li:has(.skill-chip:focus-visible)::after {
-	transform: translateZ(0) scale(1.2, 1.3);
-	opacity: 0.55;
-	transition-duration: 220ms;
-}
-
+/* lit in its own colour: the logo a touch lifted so the darker brands (MySQL, TypeScript)
+   still glow on the navy, the edge at about half strength, the fill barely tinted */
 @media (hover: hover) and (pointer: fine) {
 	.skill-chip:hover {
-		transform: var(--stand) translate3d(0, -6px, 0) scale(1);
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--on-accent);
-		transition-duration: 220ms, 150ms, 150ms, 150ms;
+		transform: var(--stand) translate3d(0, -7px, 0) scale(1);
+		color: var(--text);
+		border-color: color-mix(in srgb, var(--brand, var(--text)) 60%, transparent);
+		background-color: color-mix(in srgb, var(--brand, var(--text)) 12%, var(--surface-2));
+	}
+
+	.skill-chip:hover .skill-chip-icon {
+		color: color-mix(in srgb, var(--brand, var(--text)) 80%, white);
 	}
 
 	.skill-list > li:hover::after {
-		transform: translateZ(0) scale(1.2, 1.3);
-		opacity: 0.55;
-		transition-duration: 220ms;
+		transform: translateZ(0) scale(1.15, 1.25);
+		opacity: 0.6;
 	}
 }
 
-/* press: the face goes down onto its base and gives a little under the finger; fast in,
-   and it springs back up at the hover speed on release */
+.skill-chip:focus-visible {
+	color: var(--text);
+	border-color: color-mix(in srgb, var(--brand, var(--text)) 60%, transparent);
+}
+
+.skill-chip:focus-visible .skill-chip-icon {
+	color: color-mix(in srgb, var(--brand, var(--text)) 80%, white);
+}
+
 .skill-chip:active {
-	transform: var(--stand) translate3d(0, 1px, 0) scale(0.97);   /* any further sinks it into the card */
-	transition-duration: 100ms, 150ms, 150ms, 150ms;
+	transform: var(--stand) translate3d(0, -1px, 0) scale(0.97);
 }
 
 .skill-list > li:has(.skill-chip:active)::after {
-	transform: translateZ(0) scale(0.92, 0.8);
+	transform: translateZ(0) scale(0.9, 0.8);
 	opacity: 1;
-	transition-duration: 100ms;
 }
 
 /* ── reveal once the card has settled: pills pop up one after another ── */
@@ -212,35 +203,59 @@
 	.skill-chip {
 		/* phones keep the smaller chip: the card can't grow, and 10% more wraps the kit
 		   past its bottom edge */
-		min-height: 40px;
-		padding: 0 0.8rem;
-		font-size: var(--fs-sm);
-		gap: 0.45rem;
+		min-height: 38px;
+		padding: 0 0.65rem;
+		font-size: calc(var(--fs-sm) * 0.95);
+		gap: 0.36rem;
 	}
 
 	.skill-chip-icon {
-		font-size: 1.15rem;
+		font-size: 1.045rem;
 	}
 
+	/* a little tighter, so the whole kit packs onto the card */
 	.skill-list {
-		gap: 0.75rem 0.45rem;
+		gap: 0.7rem 0.38rem;
+	}
+
+	.skill-groups {
+		gap: 0.95rem;
 	}
 }
 
-/* reduced motion: no travel; the chip changes colour in place, and the reveal just fades */
+/* the narrowest phones (iPhone mini / SE): a touch smaller again, so the kit still fits */
+@media (max-width: 380px) {
+	.skill-chip {
+		min-height: 36px;
+		padding: 0 0.55rem;
+		font-size: 0.78rem;
+		gap: 0.3rem;
+	}
+
+	.skill-chip-icon {
+		font-size: 0.95rem;
+	}
+
+	.skill-list {
+		gap: 0.62rem 0.32rem;
+	}
+}
+
+/* reduced motion: no travel and no press scale; the border still brightens */
 @media (prefers-reduced-motion: reduce) {
 	.skills-head,
 	.skill-group-name,
-	.skill-list > li,
-	.skill-list > li::after {
+	.skill-list > li {
 		transition: none;
 	}
 
 	.skill-chip,
 	.skill-chip:hover,
-	.skill-chip:focus-visible,
 	.skill-chip:active {
-		transform: var(--stand);
-		transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+		transform: var(--stand) translate3d(0, -4px, 0);
+	}
+
+	.skill-list > li::after {
+		transition: none;
 	}
 }

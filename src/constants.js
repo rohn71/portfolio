@@ -3,11 +3,11 @@ import { FaGithub, FaJava, FaLinkedin } from 'react-icons/fa';
 import { MdOutlineEmail } from 'react-icons/md';
 import { RiShieldKeyholeLine, RiTwitterXLine } from 'react-icons/ri';
 import {
+  SiApachekafka,
   SiCss,
   SiDocker,
   SiExpress,
   SiGit,
-  SiGithub,
   SiJavascript,
   SiJest,
   SiMongodb,
@@ -19,7 +19,7 @@ import {
   SiSass,
   SiTypescript,
 } from 'react-icons/si';
-import { TbBrandOauth } from 'react-icons/tb';
+import { TbBrandOauth, TbMasksTheater } from 'react-icons/tb';
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
@@ -38,8 +38,8 @@ export const PROFILE_IMAGE_PATH = '/images/profile.jpg';
 
 export const BIO_PARAGRAPHS = [
   `Hey, I'm Rohhun. I'm a software engineer at Ping Identity, where I help AI agents prove they are who they say they are. Think of it as being a bouncer, but for robots.`,
-  `I joined as an intern in 2024 and somehow they kept me. I hop between backend and frontend, and I'm happiest when an idea makes it all the way to the screen.`,
-  `These days I'm spending a lot of time on the tennis court, learning the game. When I'm not there, it's badminton, FIFA, my bike, or a bit of graphic design.`,
+  `I hop between backend and frontend, and I'm happiest when an idea makes it all the way to production. Nearly three years in, I'm still learning.`,
+  `These days I'm spending a lot of time on the tennis court, learning the game. When I'm not there, you'll find me playing badminton or FIFA, riding my bike, or dabbling in graphic design.`,
   `Based in Bangalore.`,
 ];
 
@@ -58,12 +58,13 @@ export const SKILL_TILES = [
   { name: 'Java',         Icon: FaJava,              color: '#f89820', url: 'https://www.java.com' },
   { name: 'CSS3',         Icon: SiCss,               color: '#61a9ff', url: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
   { name: 'SCSS',         Icon: SiSass,              color: '#f89ec3', url: 'https://sass-lang.com' },
-  { name: 'Git / GitHub', Icon: SiGithub,            color: '#e8f4ff', url: 'https://github.com' },
   { name: 'Jest',         Icon: SiJest,              color: '#d8a0ff', url: 'https://jestjs.io' },
   { name: 'IAM',          Icon: RiShieldKeyholeLine, color: '#74b7ff', url: 'https://oauth.net' },
   { name: 'Git',          Icon: SiGit,               color: '#f05133', url: 'https://git-scm.com' },
   { name: 'Python',       Icon: SiPython,            color: '#3776ab', url: 'https://www.python.org' },
   { name: 'OAuth 2.0',    Icon: TbBrandOauth,        color: '#eb5424', url: 'https://oauth.net/2/' },
+  { name: 'Kafka',        Icon: SiApachekafka,       color: '#e8f4ff', url: 'https://kafka.apache.org' },
+  { name: 'Playwright',   Icon: TbMasksTheater,      color: '#2ead33', url: 'https://playwright.dev' },
 ];
 
 // ─── Resume ───────────────────────────────────────────────────────────────────
