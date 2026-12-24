@@ -46,7 +46,6 @@
   --tint-1: color-mix(in srgb, var(--text) 3%, transparent);   /* faint fill on panels */
   --tint-2: color-mix(in srgb, var(--text) 6%, transparent);   /* … hovered */
   --foil-soft: rgb(255 245 225 / 0.14);  /* the hero frame's foil highlight */
-  --foil-hi:   rgb(255 250 235 / 0.42);  /* … and its bright band */
   --keyline:     color-mix(in srgb, var(--accent) 55%, transparent);   /* the card's gold border */
   --plate-rim:   color-mix(in srgb, var(--accent) 22%, var(--line));    /* the name plate's edge */
   --plate-light: color-mix(in srgb, var(--text) 10%, transparent);      /* light on the plate's top edge */
@@ -55,7 +54,6 @@
   --font-sans:  'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono:  'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 18px;
 
@@ -163,9 +161,6 @@ section {
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
 ::selection { background: var(--accent); color: var(--on-accent); }
-
-/* the gold full stop after headings */
-.accent-dot { color: var(--accent); }
 
 /* the page around the card reads the page colours (they differ on a light table) */
 .pill-nav,
