@@ -19,6 +19,13 @@ export default function ConnectBack({ revealed = false }) {
           </a>{' '}
           by Zane Chen (MIT)
         </span>
+        <span className="connect-footer-dot">·</span>
+        <span>
+          Card doodles via{' '}
+          <a href="https://www.pinterest.com/pin/321092648455122463/" target="_blank" rel="noopener noreferrer">
+            Pinterest
+          </a>
+        </span>
       </footer>
     </div>
   );

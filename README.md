@@ -43,7 +43,8 @@ docs/                     notes and a viewer for the Doodle Wall print
 
 - To update the resume, replace `public/Rohhun_Laiju_Resume.pdf` (keep the name) and edit
   `EXPERIENCE_TIMELINE` in `src/constants.js`.
-- The card print is `public/images/card-print-external.jpg`, a borrowed doodle illustration;
+- The card print is `public/images/card-print-external.jpg`, a borrowed doodle illustration
+  (from https://www.pinterest.com/pin/321092648455122463/, credited in the footer);
   if it fails to load, the card falls back to the generated Doodle Wall (`src/lib/doodle.js`).
 - The name is set in Obese Type by Zane Chen (MIT, github.com/czl9707/weird-type). The
   renderer and glyph data in `src/components/obese/` are his code, used under the MIT licence
