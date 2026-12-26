@@ -45,4 +45,6 @@ docs/                     notes and a viewer for the Doodle Wall print
   `EXPERIENCE_TIMELINE` in `src/constants.js`.
 - `public/images/card-print-external.jpg` is a borrowed print used locally only and is not
   committed; without it the card uses the generated Doodle Wall.
-- The name is set in Obese Type by Zane Chen (MIT, github.com/czl9707/weird-type).
+- The name is set in Obese Type by Zane Chen (MIT, github.com/czl9707/weird-type). The
+  renderer and glyph data in `src/components/obese/` are his code, used under the MIT licence
+  in `src/components/obese/LICENSE`.

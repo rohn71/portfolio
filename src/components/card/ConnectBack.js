@@ -6,14 +6,14 @@ export default function ConnectBack({ revealed = false }) {
   return (
     <div className={`connect-back${revealed ? ' is-revealed' : ''}`}>
       <footer className="connect-footer">
-        <span>designed & built by Rohhun Laiju</span>
+        <span>Designed & built by Rohhun Laiju</span>
         <span className="connect-footer-dot">·</span>
         <span>{new Date().getFullYear()}</span>
         <span className="connect-footer-dot">·</span>
         <span>React + Node.js</span>
         <span className="connect-footer-dot">·</span>
         <span>
-          name set in{' '}
+          Name set in{' '}
           <a href="https://weird-type.kiyo-n-zane.com/type/obese/" target="_blank" rel="noopener noreferrer">
             Obese Type
           </a>{' '}

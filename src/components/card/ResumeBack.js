@@ -1,4 +1,5 @@
 import React from 'react';
+import { FiArrowDown } from 'react-icons/fi';
 import {
   EDUCATION,
   EXPERIENCE_TIMELINE,
@@ -91,13 +92,6 @@ export default function ResumeBack({ revealed = false }) {
     <div className={`resume-back${revealed ? ' is-revealed' : ''}`}>
       <div className="resume-header">
         <ObeseTitle className="resume-heading" text="The journey" />
-        <a
-          href="/Rohhun_Laiju_Resume.pdf"
-          className="btn btn--primary"
-          download="Rohhun_Laiju_Resume.pdf"
-        >
-          Download CV <span aria-hidden="true">↓&#xFE0E;</span>
-        </a>
       </div>
 
       <div className="resume-columns">
@@ -139,6 +133,25 @@ export default function ResumeBack({ revealed = false }) {
             />
           </div>
         </div>
+      </div>
+
+      {/* at the end of the journey, in the card's bottom-right corner */}
+      <div className="resume-footer">
+        <a
+          href="/Rohhun_Laiju_Resume.pdf"
+          className="btn btn--primary"
+          download="Rohhun_Laiju_Resume.pdf"
+        >
+          Download CV
+          {/* two arrows on a track, like the Connect links: on hover the first drops out of view
+              and the second comes down in behind it */}
+          <span className="btn-arrow" aria-hidden="true">
+            <span className="btn-arrow-track">
+              <FiArrowDown />
+              <FiArrowDown />
+            </span>
+          </span>
+        </a>
       </div>
     </div>
   );

@@ -14,6 +14,13 @@
 	--gh: clamp(1.9rem, 3.4vw, 3rem);
 }
 
+/* Download CV, in the card's bottom-right corner after the timeline */
+.resume-footer {
+	margin-top: 2rem;
+	display: flex;
+	justify-content: flex-end;
+}
+
 .resume-columns {
 	margin-top: 2rem;
 	display: grid;

@@ -198,6 +198,11 @@
 	color: var(--line-strong);
 }
 
+/* the credit reads crowded at this small size: give its words a little more room */
+.connect-footer > span:first-child {
+	word-spacing: 0.18em;
+}
+
 @media (max-width: 800px) {
 	/* the footer wraps to three lines: start it higher so all of it shows */
 	.connect-back {

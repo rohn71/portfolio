@@ -49,7 +49,6 @@
   --keyline:     color-mix(in srgb, var(--accent) 55%, transparent);   /* the card's gold border */
   --plate-rim:   color-mix(in srgb, var(--accent) 22%, var(--line));    /* the name plate's edge */
   --plate-light: color-mix(in srgb, var(--text) 10%, transparent);      /* light on the plate's top edge */
-  --lighten: white;                      /* mixed into the accent for hover */
 
   --font-sans:  'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono:  'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -150,11 +149,45 @@ section {
   color: var(--on-accent);
 }
 
+/* hover: the colours swap (a dark fill with gold text and edge), and an arrow inside is
+   swapped for a fresh one (see .btn-arrow) */
 @media (hover: hover) and (pointer: fine) {
   .btn--primary:hover {
-    background: color-mix(in srgb, var(--accent), var(--lighten) 18%);
-    border-color: color-mix(in srgb, var(--accent), var(--lighten) 18%);
+    background: var(--on-accent);
+    color: var(--accent);
+    border-color: var(--accent);
   }
+
+  .btn:hover .btn-arrow-track svg:first-child { transform: translateY(150%); }
+  .btn:hover .btn-arrow-track svg:last-child { transform: translateY(0); }
+}
+
+/* an arrow in a button: two on a track in a clipped box, the way the Connect links' arrows
+   work; on hover the first leaves the way it points and the second arrives behind it */
+.btn-arrow {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+}
+
+.btn-arrow-track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.25;
+  transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.btn-arrow-track svg:last-child { transform: translateY(-150%); }
+
+.btn:focus-visible .btn-arrow-track svg:first-child { transform: translateY(150%); }
+.btn:focus-visible .btn-arrow-track svg:last-child { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-arrow-track svg { transition: none; }
 }
 
 ::-webkit-scrollbar { width: 6px; }
