@@ -37,6 +37,7 @@
   --title-ex-far:  rgb(0 14 28);
   --glow-warm:  rgb(244 204 102 / 0.15);  /* light under the card: hero, connect */
   --glow-cool:  rgb(192 235 255 / 0.08);  /* … and the sections in between */
+  --page-dot:   rgb(245 241 230 / 0.07);   /* the dotted paper under everything */
 
   /* elevation and tints (used by the card, tiles, nav and panels) */
   --shadow-card:  rgb(0 0 0 / 0.45);     /* the card back */
@@ -87,6 +88,19 @@ body {
   font-size: var(--fs-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* the page is dotted paper: a still grid of small dots the card moves across. Pinned to the
+   screen, behind everything, and never in the way of a click */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--page-dot) 1.5px, transparent 2px);
+  background-size: 26px 26px;
+  background-position: 13px 13px;
 }
 
 h1, h2, h3 {
@@ -232,6 +246,7 @@ section {
   --title-ex-far: rgb(70 68 64);
   --glow-warm: rgb(244 204 102 / 0.3);
   --glow-cool: rgb(0 30 54 / 0.14);
+  --page-dot: rgb(0 30 54 / 0.12);
   --shadow-card: rgb(40 30 20 / 0.28);
   --shadow-hero: rgb(40 30 20 / 0.32);
 }
